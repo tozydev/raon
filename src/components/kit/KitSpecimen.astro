@@ -1,0 +1,13 @@
+---
+/** One variant inside a preview, with a short label underneath. */
+interface Props {
+  label?: string
+  class?: string
+}
+const { label, class: className } = Astro.props
+---
+
+<figure class:list={["m-0 flex min-w-0 flex-col items-start gap-2.5", className]}>
+  <slot />
+  {label && <figcaption class="t-label text-[0.6875rem]">{label}</figcaption>}
+</figure>

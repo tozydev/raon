@@ -1,0 +1,39 @@
+---
+/**
+ * Portable Text body wrapped in Prose. Headings get ids matching `extractToc` and an anchor link;
+ * code blocks render with CodeBlock.
+ */
+import { PortableText } from "emdash/ui"
+import { extractToc } from "../../utils/toc"
+import Prose from "./Prose.astro"
+import PtBlock from "./pt/PtBlock.astro"
+import PtCode from "./pt/PtCode.astro"
+
+interface Props {
+  value: unknown
+  /** Additional Portable Text type components. */
+  types?: Record<string, unknown>
+  class?: string
+}
+
+const { value, types = {}, class: className } = Astro.props
+const anchors = new Map(
+  extractToc(value)
+    .filter((i) => i.key)
+    .map((i) => [i.key!, i.slug]),
+)
+const blocks = Array.isArray(value)
+  ? value.map((b) =>
+      b && typeof b === "object" && anchors.has((b as { _key?: string })._key ?? "")
+        ? { ...b, _anchor: anchors.get((b as { _key: string })._key) }
+        : b,
+    )
+  : value
+---
+
+<Prose class={className}>
+  <PortableText
+    value={blocks as any}
+    components={{ block: PtBlock, type: { code: PtCode, ...types } } as any}
+  />
+</Prose>

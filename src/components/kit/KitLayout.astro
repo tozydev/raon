@@ -1,0 +1,159 @@
+---
+import type { NavItem } from "../../utils/site-chrome"
+import Dock from "../nav/Dock.astro"
+import LangSwitch from "../nav/LangSwitch.astro"
+import Logo from "../nav/Logo.astro"
+import ThemeToggle from "../nav/ThemeToggle.astro"
+import IconButton from "../ui/IconButton.astro"
+import Island from "../ui/Island.astro"
+import KitDoc from "./KitDoc.astro"
+import KitPreview from "./KitPreview.astro"
+import KitSection from "./KitSection.astro"
+import KitSpecimen from "./KitSpecimen.astro"
+
+interface Props {
+  menuItems: NavItem[]
+}
+const { menuItems } = Astro.props
+
+const islands = [
+  ["glass", "Độ đục 0.68 · có bóng"],
+  ["tile", "Độ đục 0.80 · không bóng"],
+  ["panel", "Độ đục 0.82 · có bóng"],
+  ["read", "Độ đục 0.92 · có bóng"],
+] as const
+
+const navLink =
+  "text-ink flex h-11 items-center rounded-full px-4 text-sm font-medium no-underline hover:bg-hover aria-[current]:bg-chip aria-[current]:font-semibold"
+---
+
+<KitSection
+  id="layout"
+  title="Bố cục"
+  description="Khối island, điều hướng desktop và mobile, footer và layout trang."
+>
+  <KitDoc
+    id="island"
+    name="Island"
+    description="Khối bo góc nền kính chứa một vùng chức năng. Các island tách nhau bằng khoảng trống đều."
+    source="components/ui/Island.astro"
+    notes={[
+      "glass: navbar, pill, footer · tile: khối phụ · panel: danh sách chính · read: nội dung dài.",
+      "Chỉ island nổi chính mới có bóng; tile mặc định không bóng.",
+    ]}
+  >
+    <KitPreview>
+      <div class="grid w-full grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-3 max-sm:gap-2.5">
+        {islands.map(([variant, spec]) => (
+          <Island variant={variant}>
+            <p class="text-ink m-0 font-mono text-[0.8125rem]">{variant}</p>
+            <p class="text-sub mt-1 mb-0 text-xs">{spec}</p>
+          </Island>
+        ))}
+      </div>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="navbar"
+    name="Navbar"
+    description="Điều hướng chính từ 40rem trở lên: pill nổi ở giữa phía trên, gồm logo, các mục, ngôn ngữ và theme."
+    source="components/nav/Navbar.astro"
+    notes={[
+      'Mục của trang hiện tại có aria-current="page"; ở trang chi tiết, mục cha có aria-current="true".',
+      "Mục Trang chủ được bỏ khỏi danh sách vì logo đã dẫn về trang chủ.",
+    ]}
+  >
+    <KitPreview>
+      <nav
+        aria-label="Ví dụ navbar"
+        class="glass shadow-island bg-glass inline-flex flex-wrap items-center gap-0.5 rounded-full p-1.25"
+      >
+        <Logo href="#navbar" />
+        <a href="#navbar" aria-current="page" class={navLink}>
+          Bài viết
+        </a>
+        <a href="#navbar" class={navLink}>
+          Dự án
+        </a>
+        <a href="#navbar" class={navLink}>
+          Giới thiệu
+        </a>
+        <span aria-hidden="true" class="bg-line mx-1.5 h-5.5 w-px"></span>
+        <LangSwitch href="#navbar" to="en" />
+        <ThemeToggle class="ml-0.5" />
+      </nav>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="mobile-bar"
+    name="MobileBar"
+    description="Thanh trên cùng dưới 40rem: logo bên trái, ngôn ngữ và theme bên phải trong cùng một pill."
+    source="components/nav/MobileBar.astro"
+  >
+    <KitPreview>
+      <div class="flex w-92.5 max-w-full items-center justify-between">
+        <Logo variant="pill" href="#mobile-bar" />
+        <div class="glass bg-glass flex gap-0.5 rounded-full p-0.75">
+          <LangSwitch href="#mobile-bar" to="en" size={38} />
+          <ThemeToggle size={38} />
+        </div>
+      </div>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="dock"
+    name="Dock"
+    description="Điều hướng chính dưới 40rem: bốn mục cố định ở đáy màn hình."
+    source="components/nav/Dock.astro"
+    notes={[
+      "Luôn có mục Trang chủ ở đầu, kể cả khi menu CMS không có.",
+      "Ở trang chi tiết, mục cha được đánh dấu nên không cần nút quay lại.",
+    ]}
+  >
+    <KitPreview>
+      <Dock items={menuItems} static label="Ví dụ dock" class="w-92.5 max-w-full" />
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="footer"
+    name="Footer"
+    description="Một pill ở cuối các trang cuộn, gồm bản quyền và liên kết mạng xã hội. Dưới 40rem chỉ còn dòng bản quyền."
+    source="components/ui/Footer.astro"
+  >
+    <KitPreview>
+      <div class="glass shadow-island bg-glass inline-flex items-center gap-3 rounded-full py-1.25 pr-2 pl-5">
+        <span class="text-sub text-[0.8125rem]">© 2026 Thanh Tân</span>
+        <span class="flex gap-0.5">
+          <IconButton icon="github" label="GitHub" href="#footer" variant="ghost" />
+          <IconButton icon="linkedin" label="LinkedIn" href="#footer" variant="ghost" />
+          <IconButton icon="mail" label="Email" href="#footer" variant="ghost" />
+          <IconButton icon="rss" label="RSS" href="#footer" variant="ghost" />
+        </span>
+      </div>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="site"
+    name="Site"
+    description="Layout trang: cảnh nền, điều hướng theo kích thước màn hình, nội dung và footer."
+    source="layouts/Site.astro"
+    notes={[
+      'fit="screen": trang vừa một màn hình; cảnh nền absolute, không có footer.',
+      'fit="scroll": cảnh nền fixed, nội dung cuộn phía trên, có footer.',
+      "alternate: liên kết tới bản dịch, hiển thị qua LangSwitch.",
+    ]}
+  >
+    <KitPreview surface="plain">
+      <KitSpecimen label="Cách dùng" class="w-full">
+        <pre class="bg-code text-code-ink t-code m-0 w-full overflow-x-auto rounded-2xl px-5 py-4"><code>{`<Site title="Bài viết" scene="lake" fit="screen">
+  …
+</Site>`}</code></pre>
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+</KitSection>

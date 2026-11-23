@@ -1,0 +1,15 @@
+---
+/** Small uppercase label above a group of content. */
+import type { HTMLTag } from "astro/types"
+
+interface Props {
+  as?: HTMLTag
+  class?: string
+  id?: string
+}
+const { as: Tag = "p", class: className, id } = Astro.props
+---
+
+<Tag id={id} class:list={["t-label m-0", className]}>
+  <slot />
+</Tag>

@@ -1,0 +1,11 @@
+---
+/** Portable Text `code` block rendered with CodeBlock. */
+import CodeBlock from "../CodeBlock.astro"
+
+interface Props {
+  node: { code: string; language?: string; filename?: string }
+}
+const { node } = Astro.props
+---
+
+{node?.code && <CodeBlock code={node.code} lang={node.language} filename={node.filename} />}

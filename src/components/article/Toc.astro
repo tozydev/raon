@@ -1,0 +1,98 @@
+---
+/**
+ * Table of contents built from H2 headings; renders nothing below `minItems`.
+ * - "sticky": island that sticks to the top, shown from the `toc` breakpoint.
+ * - "inline": collapsed <details> for narrow layouts.
+ * The section in view gets aria-current="location".
+ */
+import type { TocItem } from "../../utils/toc"
+import Icon from "../ui/Icon.astro"
+import SectionLabel from "../ui/SectionLabel.astro"
+
+interface Props {
+  items: TocItem[]
+  variant?: "sticky" | "inline"
+  label?: string
+  minItems?: number
+  class?: string
+}
+
+const {
+  items,
+  variant = "sticky",
+  label = "Trong bài này",
+  minItems = 3,
+  class: className,
+} = Astro.props
+const sections = items.filter((i) => i.depth === 2)
+const show = sections.length >= minItems
+const link =
+  "flex min-h-11 items-center rounded-2xl px-3 py-1.5 text-sm font-medium text-sub no-underline transition-colors hover:bg-hover aria-[current]:bg-chip aria-[current]:font-semibold aria-[current]:text-ink"
+---
+
+{show && variant === "sticky" && (
+  <nav
+    data-toc
+    aria-label={label}
+    class:list={[
+      "glass bg-panel sticky top-6 hidden w-55 flex-col gap-0.5 rounded-island px-2 pt-4.5 pb-2.5 toc:flex",
+      className,
+    ]}
+  >
+    <SectionLabel class="mb-1.5 ml-3">{label}</SectionLabel>
+    {sections.map((s) => (
+      <a href={`#${s.slug}`} class={link}>
+        {s.text}
+      </a>
+    ))}
+  </nav>
+)}
+{show && variant === "inline" && (
+  <details data-toc class:list={["group bg-chip rounded-2xl", className]}>
+    <summary class="text-ink flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl px-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+      {label}
+      <Icon name="chevron-down" class="transition-transform group-open:rotate-180" />
+    </summary>
+    <nav aria-label={label} class="flex flex-col gap-0.5 px-1.5 pb-2">
+      {sections.map((s) => (
+        <a href={`#${s.slug}`} class={link}>
+          {s.text}
+        </a>
+      ))}
+    </nav>
+  </details>
+)}
+
+<script>
+  function setup() {
+    const tocs = document.querySelectorAll<HTMLElement>("[data-toc]")
+    if (!tocs.length) return
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a[href^='#']")]
+    const ids = [...new Set(links.map((a) => decodeURIComponent(a.hash.slice(1))))]
+    const headings = ids
+      .map((id) => document.getElementById(id))
+      .filter((h): h is HTMLElement => !!h)
+    if (!headings.length) return
+
+    const visible = new Set<string>()
+    const mark = (id: string) =>
+      links.forEach((a) => {
+        if (decodeURIComponent(a.hash.slice(1)) === id) a.setAttribute("aria-current", "location")
+        else a.removeAttribute("aria-current")
+      })
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target.id)
+          else visible.delete(e.target.id)
+        }
+        const first = headings.find((h) => visible.has(h.id))
+        if (first) mark(first.id)
+      },
+      { rootMargin: "0px 0px -70% 0px" },
+    )
+    headings.forEach((h) => observer.observe(h))
+  }
+  setup()
+</script>

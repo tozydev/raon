@@ -18,22 +18,18 @@ export default defineConfig({
   fonts: [
     {
       name: "Be Vietnam Pro",
-      cssVariable: "--font-sans",
+      cssVariable: "--font-vietnam",
       provider: fontProviders.google(),
-      subsets: ["latin", "vietnamese"],
-      fallbacks: ["sans-serif"],
-    },
-    {
-      name: "Noto Sans",
-      cssVariable: "--font-heading",
-      provider: fontProviders.google(),
+      weights: ["400", "500", "600", "700"],
+      styles: ["normal", "italic"],
       subsets: ["latin", "vietnamese"],
       fallbacks: ["sans-serif"],
     },
     {
       name: "JetBrains Mono",
-      cssVariable: "--font-mono",
+      cssVariable: "--font-jetbrains",
       provider: fontProviders.google(),
+      weights: ["400", "500"],
       subsets: ["latin", "vietnamese"],
       fallbacks: ["monospace"],
     },
@@ -48,6 +44,16 @@ export default defineConfig({
   },
   integrations: [
     react(),
+    {
+      // Living UI kit for the v3 redesign — dev server only, never built.
+      name: "raon:ui-kit",
+      hooks: {
+        "astro:config:setup": ({ command, injectRoute }) => {
+          if (command === "dev")
+            injectRoute({ pattern: "/_kit", entrypoint: "./src/dev/kit.astro" })
+        },
+      },
+    },
     emdash({
       authProviders: [github()],
       database: d1({ binding: "DB", session: "auto" }),

@@ -1,0 +1,21 @@
+---
+/** Link inside running text. */
+interface Props {
+  href: string
+  external?: boolean
+  class?: string
+}
+const { href, external = false, class: className } = Astro.props
+---
+
+<a
+  href={href}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
+  class:list={[
+    "text-ink font-semibold underline decoration-1 underline-offset-4 hover:decoration-2",
+    className,
+  ]}
+>
+  <slot />
+</a>

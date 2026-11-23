@@ -1,0 +1,28 @@
+---
+/** Top bar below `sm`: logo on the left, language and theme controls on the right. */
+import type { Theme } from "../../utils/theme"
+import LangSwitch from "./LangSwitch.astro"
+import Logo from "./Logo.astro"
+import ThemeToggle from "./ThemeToggle.astro"
+
+interface Props {
+  lang?: { href: string; to: "vi" | "en" }
+  theme?: Theme
+  class?: string
+}
+
+const { lang, theme, class: className } = Astro.props
+---
+
+<header
+  class:list={[
+    "relative z-20 flex items-center justify-between px-6 max-sm:px-2.5 pt-3 sm:hidden",
+    className,
+  ]}
+>
+  <Logo variant="pill" current={Astro.url.pathname === "/"} />
+  <div class="glass bg-glass flex gap-0.5 rounded-full p-0.75">
+    {lang && <LangSwitch href={lang.href} to={lang.to} size={38} />}
+    <ThemeToggle theme={theme} size={38} />
+  </div>
+</header>

@@ -1,0 +1,81 @@
+---
+/**
+ * Code block with a file name and a copy button.
+ * Pass `code` to highlight with Shiki, or pre-rendered HTML through the slot.
+ */
+import { Code } from "astro:components"
+import Icon from "../ui/Icon.astro"
+
+interface Props {
+  code?: string
+  lang?: string
+  filename?: string
+  /** Extend 2rem past the text column on each side from `sm` up. */
+  bleed?: boolean
+  class?: string
+}
+
+const { code, lang = "plaintext", filename, bleed = true, class: className } = Astro.props
+---
+
+<figure
+  data-code-block
+  class:list={[
+    "bg-code text-code-ink my-0 overflow-hidden rounded-2xl max-sm:rounded-xl",
+    bleed && "sm:-mx-8",
+    className,
+  ]}
+>
+  <figcaption class="flex min-h-11 items-center justify-between gap-3 pt-1.5 pr-2 pl-5">
+    <span class="t-code truncate text-[0.8125rem] opacity-70">{filename ?? lang}</span>
+    <button
+      type="button"
+      data-copy
+      aria-label="Sao chép đoạn code"
+      class="text-code-ink inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-medium transition-colors hover:bg-white/10 max-sm:w-9 max-sm:justify-center max-sm:px-0"
+    >
+      <span data-icon-copy class="contents">
+        <Icon name="copy" size={16} strokeWidth={2} />
+      </span>
+      <span data-icon-done class="hidden">
+        <Icon name="check" size={16} strokeWidth={2} />
+      </span>
+      <span data-label class="max-sm:sr-only">
+        Sao chép
+      </span>
+    </button>
+  </figcaption>
+  <div
+    data-code
+    class="overflow-x-auto [&_pre]:m-0 [&_pre]:overflow-visible [&_pre]:bg-transparent! [&_pre]:px-5 [&_pre]:pt-1.5 [&_pre]:pb-4.5 [&_pre]:t-code max-sm:[&_pre]:px-4 max-sm:[&_pre]:pt-1 max-sm:[&_pre]:pb-4"
+  >
+    {code ? <Code code={code} lang={lang as any} theme="github-dark-default" /> : <slot />}
+  </div>
+</figure>
+
+<script>
+  document.addEventListener("click", async (event) => {
+    const btn = (event.target as Element | null)?.closest<HTMLButtonElement>(
+      "[data-code-block] [data-copy]",
+    )
+    if (!btn) return
+    const block = btn.closest("[data-code-block]")
+    const text = block?.querySelector("[data-code]")?.textContent ?? ""
+    try {
+      await navigator.clipboard.writeText(text.trim())
+    } catch {
+      return
+    }
+    const label = btn.querySelector("[data-label]")
+    btn.querySelector("[data-icon-copy]")?.classList.add("hidden")
+    btn.querySelector("[data-icon-done]")?.classList.remove("hidden")
+    if (label) label.textContent = "Đã chép"
+    btn.setAttribute("aria-label", "Đã chép đoạn code")
+    window.setTimeout(() => {
+      btn.querySelector("[data-icon-copy]")?.classList.remove("hidden")
+      btn.querySelector("[data-icon-done]")?.classList.add("hidden")
+      if (label) label.textContent = "Sao chép"
+      btn.setAttribute("aria-label", "Sao chép đoạn code")
+    }, 2000)
+  })
+</script>

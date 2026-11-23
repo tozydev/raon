@@ -1,0 +1,151 @@
+---
+/** Vector scene "windmill". Colors come from the --sc-* variables in styles/scenes.css. */
+---
+
+<svg
+  class="scene-art"
+  viewBox="0 0 1440 900"
+  preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id="windmill-skyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: var(--sc-sky1)"></stop>
+      <stop offset="0.5" style="stop-color: var(--sc-sky2)"></stop>
+      <stop offset="0.7" style="stop-color: var(--sc-sky3)"></stop>
+    </linearGradient>
+    <radialGradient id="windmill-sunG">
+      <stop offset="0" stop-color="#FFF6D8" stop-opacity="0.95"></stop>
+      <stop offset="0.35" stop-color="#FFF1C4" stop-opacity="0.4"></stop>
+      <stop offset="1" stop-color="#FFF1C4" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="windmill-moonG">
+      <stop offset="0" stop-color="#F4EED8" stop-opacity="0.45"></stop>
+      <stop offset="1" stop-color="#F4EED8" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="windmill-lampG">
+      <stop offset="0" stop-color="#FFD27A" stop-opacity="0.6"></stop>
+      <stop offset="1" stop-color="#FFD27A" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id="windmill-mistG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-opacity="0" style="stop-color: var(--sc-mist)"></stop>
+      <stop offset="0.5" style="stop-color: var(--sc-mist); stop-opacity: var(--sc-mistOp)"></stop>
+      <stop offset="1" stop-opacity="0" style="stop-color: var(--sc-mist)"></stop>
+    </linearGradient>
+    <g id="windmill-cl">
+      <ellipse cx="80" cy="38" rx="170" ry="30" style="fill: var(--sc-cloud)"></ellipse>
+      <circle cx="0" cy="10" r="48" style="fill: var(--sc-cloud)"></circle>
+      <circle cx="62" cy="-28" r="70" style="fill: var(--sc-cloud)"></circle>
+      <circle cx="140" cy="-6" r="56" style="fill: var(--sc-cloud)"></circle>
+      <circle cx="200" cy="20" r="40" style="fill: var(--sc-cloud)"></circle>
+      <circle cx="-60" cy="30" r="32" style="fill: var(--sc-cloud)"></circle>
+      <ellipse cx="70" cy="54" rx="160" ry="15" style="fill: var(--sc-cloudShade)"></ellipse>
+    </g>
+  </defs>
+  <rect width="1440" height="900" fill="url(#windmill-skyG)"></rect>
+  <g fill="#FFFFFF" style="opacity: var(--sc-moonOp)">
+    <circle cx="80" cy="60" r="1.4"></circle>
+    <circle cx="240" cy="40" r="1.7"></circle>
+    <circle cx="420" cy="30" r="1.4"></circle>
+    <circle cx="580" cy="70" r="1.6"></circle>
+    <circle cx="740" cy="40" r="1.3"></circle>
+    <circle cx="900" cy="80" r="1.1"></circle>
+    <circle cx="1140" cy="90" r="1.2"></circle>
+    <circle cx="1300" cy="140" r="1.1"></circle>
+    <circle cx="1380" cy="60" r="1.7"></circle>
+    <circle cx="160" cy="180" r="1.1"></circle>
+    <circle cx="660" cy="190" r="1.2"></circle>
+    <circle cx="1240" cy="240" r="1.3"></circle>
+  </g>
+  <g style="opacity: var(--sc-sunOp)">
+    <circle cx="960" cy="290" r="230" fill="url(#windmill-sunG)"></circle>
+    <circle cx="960" cy="290" r="42" fill="#FFF9E6"></circle>
+  </g>
+  <g style="opacity: var(--sc-moonOp)">
+    <circle cx="960" cy="200" r="150" fill="url(#windmill-moonG)"></circle>
+    <circle cx="960" cy="200" r="28" fill="#F4EED8"></circle>
+    <circle cx="951" cy="193" r="6" fill="#E4DCC2"></circle>
+  </g>
+  <g class="scene-drift" style="opacity: var(--sc-cloudOp)">
+    <use href="#windmill-cl" transform="translate(160 220) scale(0.9)"></use>
+    <use href="#windmill-cl" transform="translate(700 330) scale(0.45)"></use>
+    <use href="#windmill-cl" transform="translate(1260 200) scale(0.6)"></use>
+  </g>
+  <path
+    d="M0 600 L0 520 L80 480 L150 500 L240 430 L300 455 L380 360 L440 410 L520 470 L620 500 L720 470 L820 420 L900 380 L960 410 L1040 450 L1130 430 L1220 470 L1320 440 L1440 480 L1440 600 Z"
+    style="fill: var(--sc-mtnFar)"
+  ></path>
+  <path
+    d="M380 360 L355 392 L372 388 L384 400 L398 386 L410 392 Z"
+    style="fill: var(--sc-snow)"
+  ></path>
+  <path
+    d="M0 600 C120 540 220 530 320 555 C420 580 500 520 620 535 C740 550 820 585 940 560 C1060 535 1160 520 1280 545 C1360 560 1410 555 1440 550 L1440 660 L0 660 Z"
+    style="fill: var(--sc-mtnMid)"
+  ></path>
+  <rect x="0" y="500" width="1440" height="170" fill="url(#windmill-mistG)"></rect>
+  <path
+    d="M0 650 C180 600 360 610 520 630 C700 655 860 600 1040 610 C1200 620 1320 640 1440 625 L1440 900 L0 900 Z"
+    style="fill: var(--sc-hill1)"
+  ></path>
+  <g style="fill: var(--sc-trees)">
+    <circle cx="210" cy="616" r="14"></circle>
+    <circle cx="232" cy="606" r="18"></circle>
+    <circle cx="256" cy="614" r="15"></circle>
+    <circle cx="780" cy="626" r="12"></circle>
+    <circle cx="800" cy="618" r="16"></circle>
+  </g>
+  <path
+    d="M0 720 C200 660 420 670 600 700 C760 725 880 690 1000 670 C1120 650 1260 640 1440 660 L1440 900 L0 900 Z"
+    style="fill: var(--sc-hill2)"
+  ></path>
+  <g fill="none" stroke-width="10" stroke-linecap="round" style="stroke: var(--sc-stripe)">
+    <path d="M30 744 C220 696 420 704 600 728"></path>
+    <path d="M40 776 C240 728 440 736 620 762"></path>
+    <path d="M960 700 C1060 684 1140 676 1240 672"></path>
+    <path d="M980 730 C1080 712 1180 702 1300 700"></path>
+  </g>
+  <g style="opacity: var(--sc-glowOp)">
+    <circle cx="1180" cy="582" r="60" fill="url(#windmill-lampG)"></circle>
+  </g>
+  <path d="M1150 662 L1162 548 L1198 548 L1210 662 Z" style="fill: var(--sc-wall)"></path>
+  <path d="M1154 554 L1180 524 L1206 554 Z" style="fill: var(--sc-roof)"></path>
+  <rect x="1174" y="575" width="12" height="14" rx="2" style="fill: var(--sc-win)"></rect>
+  <rect x="1172" y="630" width="16" height="32" rx="2" style="fill: var(--sc-roofDark)"></rect>
+  <g class="scene-spin">
+    <g transform="rotate(20 1180 546)">
+      <rect x="1177" y="446" width="6" height="100" style="fill: var(--sc-blade)"></rect>
+      <rect x="1183" y="456" width="22" height="80" style="fill: var(--sc-sail)"></rect>
+    </g>
+    <g transform="rotate(110 1180 546)">
+      <rect x="1177" y="446" width="6" height="100" style="fill: var(--sc-blade)"></rect>
+      <rect x="1183" y="456" width="22" height="80" style="fill: var(--sc-sail)"></rect>
+    </g>
+    <g transform="rotate(200 1180 546)">
+      <rect x="1177" y="446" width="6" height="100" style="fill: var(--sc-blade)"></rect>
+      <rect x="1183" y="456" width="22" height="80" style="fill: var(--sc-sail)"></rect>
+    </g>
+    <g transform="rotate(290 1180 546)">
+      <rect x="1177" y="446" width="6" height="100" style="fill: var(--sc-blade)"></rect>
+      <rect x="1183" y="456" width="22" height="80" style="fill: var(--sc-sail)"></rect>
+    </g>
+  </g>
+  <circle cx="1180" cy="546" r="7" style="fill: var(--sc-roofDark)"></circle>
+  <path
+    d="M0 800 C220 740 460 745 700 780 C880 805 1060 790 1240 760 C1340 745 1400 745 1440 750 L1440 900 L0 900 Z"
+    style="fill: var(--sc-hill3)"
+  ></path>
+  <path
+    d="M1176 662 C1140 710 1060 750 980 800 C930 836 900 870 880 900 L944 900 C968 864 1004 836 1054 806 C1124 764 1180 716 1196 662 Z"
+    style="fill: var(--sc-path)"
+  ></path>
+  <g fill="#FFE9A0" style="opacity: var(--sc-moonOp)">
+    <circle cx="320" cy="760" r="8" opacity="0.25"></circle>
+    <circle cx="320" cy="760" r="2.2"></circle>
+    <circle cx="700" cy="750" r="8" opacity="0.25"></circle>
+    <circle cx="700" cy="750" r="2.2"></circle>
+    <circle cx="1300" cy="700" r="8" opacity="0.25"></circle>
+    <circle cx="1300" cy="700" r="2.2"></circle>
+  </g>
+</svg>

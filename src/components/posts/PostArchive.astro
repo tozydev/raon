@@ -1,0 +1,45 @@
+---
+/** Post list grouped by year. */
+import PostRow from "./PostRow.astro"
+
+export interface ArchivePost {
+  href: string
+  title: string
+  date: Date
+  tags?: string[]
+}
+
+interface Props {
+  posts: ArchivePost[]
+  locale?: string
+  class?: string
+}
+
+const { posts, locale = "vi-VN", class: className } = Astro.props
+
+const groups = new Map<number, ArchivePost[]>()
+for (const post of [...posts].sort((a, b) => b.date.getTime() - a.date.getTime())) {
+  const year = post.date.getFullYear()
+  groups.set(year, [...(groups.get(year) ?? []), post])
+}
+const short = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit" })
+---
+
+<div class:list={["glass bg-panel rounded-island p-2", className]}>
+  {[...groups].map(([year, items]) => (
+    <section aria-labelledby={`y-${year}`}>
+      <h3 id={`y-${year}`} class="tnum text-sub m-0 px-4 pt-2 pb-1 text-[0.8125rem] font-semibold">
+        {year}
+      </h3>
+      {items.map((p) => (
+        <PostRow
+          href={p.href}
+          title={p.title}
+          date={short.format(p.date)}
+          datetime={p.date.toISOString()}
+          tags={p.tags}
+        />
+      ))}
+    </section>
+  ))}
+</div>

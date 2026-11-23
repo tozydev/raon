@@ -1,0 +1,291 @@
+---
+import Icon from "../ui/Icon.astro"
+import { iconNames } from "../ui/icons"
+import KitDoc from "./KitDoc.astro"
+import KitPreview from "./KitPreview.astro"
+import KitSection from "./KitSection.astro"
+import KitSpecimen from "./KitSpecimen.astro"
+
+const colorGroups: { title: string; tokens: [string, string][] }[] = [
+  {
+    title: "Chữ",
+    tokens: [
+      ["ink", "Tiêu đề, chữ chính"],
+      ["body", "Thân bài"],
+      ["sub", "Chữ phụ, meta"],
+      ["on-sky", "Chữ đặt trên nền trời"],
+      ["on-sky-sub", "Chữ phụ trên nền trời"],
+      ["accent-ink", "Chữ nhấn"],
+    ],
+  },
+  {
+    title: "Bề mặt",
+    tokens: [
+      ["glass", "Navbar, pill, footer"],
+      ["tile", "Island phụ"],
+      ["panel", "Island danh sách"],
+      ["read", "Island nội dung dài"],
+      ["dock", "Dock trên mobile"],
+      ["border", "Viền island"],
+      ["line", "Vạch phân cách trong navbar"],
+    ],
+  },
+  {
+    title: "Tương tác",
+    tokens: [
+      ["chip", "Nút phụ, mục đang chọn"],
+      ["hover", "Nền khi hover"],
+      ["active", "Nút chính"],
+      ["on-active", "Chữ trên nút chính, quầng focus"],
+      ["accent", "Điểm nhấn"],
+    ],
+  },
+  {
+    title: "Nội dung",
+    tokens: [
+      ["cover", "Ô ảnh trống"],
+      ["cover-1", "Ô ảnh trống, sắc 1"],
+      ["cover-2", "Ô ảnh trống, sắc 2"],
+      ["cover-3", "Ô ảnh trống, sắc 3"],
+      ["code", "Nền khối code"],
+      ["code-ink", "Chữ khối code"],
+      ["scrim", "Lớp phủ trên ảnh"],
+      ["wip", "Trạng thái: đang làm"],
+      ["done", "Trạng thái: hoàn thành"],
+    ],
+  },
+]
+
+const sceneTokens = [
+  "sky1",
+  "sky2",
+  "sky3",
+  "mtnFar",
+  "mtnMid",
+  "hill1",
+  "hill2",
+  "hill3",
+  "tree",
+  "roof",
+  "win",
+  "path",
+]
+
+const typeScale: [cls: string, role: string, spec: string, sample: string][] = [
+  ["t-display", "Display", "clamp(3.5rem, 9vw, 8rem) · 700", "Thanh Tân"],
+  ["t-h1", "Heading 1", "2.75rem · 700 · mobile 2.25rem", "Tiêu đề trang"],
+  ["t-h1-post", "Heading 1 (bài viết)", "2.5rem · 700 · mobile 1.75rem", "Tiêu đề bài viết"],
+  ["t-h2", "Heading 2", "1.5rem · 700 · mobile 1.3125rem", "Tiêu đề mục"],
+  ["t-card", "Tiêu đề thẻ", "1.125rem · 600 · mobile 1rem", "Tiêu đề trong danh sách"],
+  ["t-lead", "Đoạn dẫn", "1.1875rem · line-height 1.625", "Một câu tóm tắt nội dung của trang."],
+  [
+    "t-body",
+    "Thân bài",
+    "1.0625rem · line-height 1.8 · mobile 1rem",
+    "Đoạn văn bản dài dùng cỡ chữ này, độ rộng cột khoảng 68 ký tự.",
+  ],
+  ["text-sm font-medium", "Giao diện", "0.875rem · 500", "Tất cả · Lưu trữ · Đọc tiếp"],
+  ["t-meta", "Meta", "0.8125rem · mobile 0.75rem", "22/11/2026 · #tag"],
+  ["t-label", "Nhãn mục", "0.75rem · 600 · uppercase", "Mới nhất"],
+  ["t-code", "Code", "JetBrains Mono · 0.875rem", "return input"],
+]
+
+const radii: [cls: string, use: string][] = [
+  ["rounded-full", "Navbar, pill, nút tròn"],
+  ["rounded-island", "Island · 1.5rem, mobile 1.375rem"],
+  ["rounded-2xl", "Ảnh và hàng trong island"],
+  ["rounded-[0.875rem]", "Icon ứng dụng"],
+  ["rounded-xl", "Ảnh nhỏ, khối code trên mobile"],
+]
+
+const swatchBg =
+  "background: repeating-conic-gradient(rgb(127 127 127 / .18) 0% 25%, transparent 0% 50%) 50% / 0.75rem 0.75rem"
+---
+
+<KitSection
+  id="foundations"
+  title="Nền tảng"
+  description="Token màu, thang chữ, bo góc, focus, chuyển động và icon. Giá trị đổi theo theme ngày/đêm."
+>
+  <KitDoc
+    id="color"
+    name="Màu"
+    description="Mỗi token là một màu Tailwind (bg-*, text-*, border-*) khai báo bằng biến --color-*; theme đêm ghi đè cùng các biến này."
+    source="styles/main.css"
+  >
+    <div class="flex flex-col gap-8">
+      {colorGroups.map((group) => (
+        <div class="flex flex-col gap-3">
+          <h4 class="t-label m-0">{group.title}</h4>
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(14.5rem,1fr))] gap-x-7 gap-y-4">
+            {group.tokens.map(([token, use]) => (
+              <div class="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-2.5">
+                <span
+                  class="border-line relative size-11 overflow-hidden rounded-xl border"
+                  style={swatchBg}
+                >
+                  <span class="absolute inset-0" style={`background: var(--color-${token})`} />
+                </span>
+                <span class="min-w-0">
+                  <code class="text-ink block font-mono text-[0.8125rem]">{token}</code>
+                  <span class="text-sub block truncate text-xs">{use}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div class="flex flex-col gap-3">
+        <h4 class="t-label m-0">Cảnh nền</h4>
+        <div class="scene--home flex flex-wrap gap-2">
+          {sceneTokens.map((t) => (
+            <span class="flex w-14 flex-col items-center gap-1">
+              <span class="size-11 rounded-xl" style={`background: var(--sc-${t})`} />
+              <code class="text-sub font-mono text-[0.6875rem]">{t}</code>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </KitDoc>
+
+  <KitDoc
+    id="typography"
+    name="Chữ"
+    description="Be Vietnam Pro (400, 500, 600, 700, italic) cho giao diện; JetBrains Mono (400, 500) cho code. Các utility t-* gói cỡ chữ, độ đậm và giá trị trên mobile."
+    source="styles/main.css"
+  >
+    <div class="flex flex-col gap-5">
+      {typeScale.map(([cls, role, spec, sample]) => (
+        <div class="grid items-baseline gap-x-6 gap-y-1 md:grid-cols-[12.5rem_minmax(0,1fr)]">
+          <div>
+            <p class="text-ink m-0 text-sm font-semibold">{role}</p>
+            <p class="text-sub m-0 font-mono text-xs">
+              .{cls} · {spec}
+            </p>
+          </div>
+          <p class:list={[cls, "text-ink m-0 min-w-0", cls === "t-display" && "text-[4rem]!"]}>
+            {sample}
+          </p>
+        </div>
+      ))}
+    </div>
+  </KitDoc>
+
+  <KitDoc
+    id="shape"
+    name="Bo góc & khoảng cách"
+    description="Dùng thang bo góc và khoảng cách của Tailwind. Island cách nhau gap-3 (gap-2.5 trên mobile); lề ngang px-6 (px-2.5 trên mobile)."
+    notes={[
+      "Bo góc phần tử con bằng bo góc island trừ padding để hai góc đồng tâm.",
+      "Phân nhóm bằng khoảng trắng và nền chip, không dùng đường kẻ.",
+    ]}
+  >
+    <div class="flex flex-wrap gap-6">
+      {radii.map(([cls, use]) => (
+        <div class="flex w-40 flex-col gap-1.5">
+          <div class:list={["bg-chip border-line h-16 w-full border", cls]} />
+          <code class="text-ink font-mono text-[0.8125rem]">{cls}</code>
+          <span class="text-sub text-xs">{use}</span>
+        </div>
+      ))}
+    </div>
+    <KitPreview>
+      <div class="flex w-full gap-3 max-sm:gap-2.5">
+        <div class="glass bg-tile h-20 flex-1 rounded-island"></div>
+        <div class="glass bg-tile h-20 flex-1 rounded-island"></div>
+        <div class="glass bg-tile h-20 flex-1 rounded-island"></div>
+      </div>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="focus"
+    name="Focus"
+    description="Viền 2px màu ink, cách 2px, kèm quầng 4px màu on-active để luôn tương phản trên cả nền trời lẫn island."
+    notes={[
+      "Áp dụng cho mọi phần tử tương tác qua :focus-visible.",
+      "Ô nằm trong khung overflow: hidden dùng utility focus-inset.",
+    ]}
+  >
+    <KitPreview>
+      <KitSpecimen label="Trên nền trời">
+        <a href="#focus" class="on-sky rounded-xl px-1 font-semibold">
+          Liên kết
+        </a>
+      </KitSpecimen>
+      <KitSpecimen label="Trong island">
+        <div class="glass bg-tile rounded-island p-3">
+          <a
+            href="#focus"
+            class="bg-chip text-ink rounded-full px-4 py-2 text-sm font-semibold no-underline"
+          >
+            Nút phụ
+          </a>
+        </div>
+      </KitSpecimen>
+      <KitSpecimen label="focus-inset">
+        <div class="grid h-20 w-32 grid-cols-2 gap-1 overflow-hidden rounded-2xl">
+          <button type="button" class="bg-cover focus-inset" aria-label="Ô 1"></button>
+          <button type="button" class="bg-cover focus-inset" aria-label="Ô 2"></button>
+        </div>
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="motion"
+    name="Chuyển động"
+    description="Chuyển động chậm, chỉ dùng transform. Tất cả tắt khi bật prefers-reduced-motion."
+    notes={[
+      "scene-drift: 140s; scene-drift-alt: 160s; scene-spin: 40s mỗi vòng; scene-sway: ±2° trong 6s.",
+      "lift: nâng 0.125rem khi hover, chỉ dùng cho phần tử bấm được.",
+      "Không dùng hiệu ứng xuất hiện khi cuộn hoặc parallax.",
+    ]}
+  >
+    <KitPreview surface="plain">
+      <KitSpecimen label="scene-drift">
+        <span class="bg-chip scene-drift block h-6 w-16 rounded-full"></span>
+      </KitSpecimen>
+      <KitSpecimen label="scene-spin">
+        <svg viewBox="0 0 56 56" aria-hidden="true" class="text-ink size-14">
+          <g class="scene-spin" style="transform-origin: 28px 28px">
+            <path
+              d="M28 28 L28 4 L34 10 Z M28 28 L52 28 L46 34 Z M28 28 L28 52 L22 46 Z M28 28 L4 28 L10 22 Z"
+              fill="currentColor"
+            />
+          </g>
+        </svg>
+      </KitSpecimen>
+      <KitSpecimen label="scene-sway">
+        <span class="scene-sway bg-accent block h-12 w-1.5 origin-top rounded-full"></span>
+      </KitSpecimen>
+      <KitSpecimen label="lift">
+        <a
+          href="#motion"
+          class="glass bg-glass lift text-ink rounded-full px-4 py-2.5 text-sm font-semibold no-underline"
+        >
+          Hover
+        </a>
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="icons"
+    name="Icon"
+    description="Icon giao diện lấy từ reicon-astro (Outline); GitHub và LinkedIn dùng SVG riêng. Icon được ẩn khỏi trình đọc màn hình, nên phần tử chứa nó phải có nhãn."
+    source="components/ui/Icon.astro"
+  >
+    <div class="flex flex-wrap gap-3">
+      {iconNames.map((name) => (
+        <span class="flex w-19 flex-col items-center gap-1.5">
+          <span class="bg-chip text-ink grid size-11 place-items-center rounded-full">
+            <Icon name={name} />
+          </span>
+          <code class="text-sub font-mono text-[0.6875rem]">{name}</code>
+        </span>
+      ))}
+    </div>
+  </KitDoc>
+</KitSection>

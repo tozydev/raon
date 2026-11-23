@@ -1,0 +1,84 @@
+---
+/**
+ * Page layout: scene background, navigation (Navbar from `sm`, MobileBar and Dock below), content and footer.
+ *
+ * - fit="screen": single-screen pages; scene `absolute`, no footer.
+ * - fit="scroll": scrolling pages; scene `fixed`, footer at the end.
+ */
+import Dock from "../components/nav/Dock.astro"
+import MobileBar from "../components/nav/MobileBar.astro"
+import Navbar from "../components/nav/Navbar.astro"
+import Scene, { type SceneName } from "../components/scene/Scene.astro"
+import Footer from "../components/ui/Footer.astro"
+import { loadSiteChrome } from "../utils/site-chrome"
+import { readTheme } from "../utils/theme"
+import Document, { type DocumentProps } from "./Document.astro"
+
+interface Props extends DocumentProps {
+  scene: SceneName
+  fit?: "screen" | "scroll"
+  /** Defaults to true when fit is "scroll". */
+  footer?: boolean
+  /** Translation of the current page, shown as LangSwitch. */
+  alternate?: { href: string; to: "vi" | "en" }
+  /** Contact email shown in the footer. */
+  email?: string
+  mainClass?: string
+}
+
+const {
+  scene,
+  fit = "scroll",
+  footer = fit === "scroll",
+  alternate,
+  email,
+  mainClass,
+  ...documentProps
+} = Astro.props
+
+const { siteTitle, siteTagline, menuItems, socialLinks } = await loadSiteChrome(Astro)
+const theme = readTheme(Astro.cookies)
+const owner = "Thanh Tân"
+---
+
+<Document
+  {...documentProps}
+  siteTitle={siteTitle}
+  siteTagline={siteTagline}
+  bodyClass="text-ink min-h-dvh"
+>
+  <a
+    href="#main"
+    class="glass bg-glass text-ink sr-only z-50 rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+  >
+    Bỏ qua đến nội dung
+  </a>
+
+  <div
+    class:list={[
+      "relative isolate flex flex-col",
+      fit === "screen"
+        ? "h-dvh min-h-170 overflow-hidden max-sm:h-auto max-sm:min-h-dvh max-sm:overflow-visible"
+        : "min-h-dvh",
+    ]}
+  >
+    <Scene name={scene} position={fit === "screen" ? "absolute" : "fixed"} />
+    <Navbar items={menuItems} lang={alternate} theme={theme} />
+    <MobileBar lang={alternate} theme={theme} />
+
+    <main
+      id="main"
+      tabindex="-1"
+      class:list={[
+        "relative z-10 flex-1 outline-none",
+        !footer && "max-sm:pb-[calc(6.25rem+env(safe-area-inset-bottom))]",
+        mainClass,
+      ]}
+    >
+      <slot />
+    </main>
+
+    {footer && <Footer owner={owner} social={socialLinks} email={email} />}
+    <Dock items={menuItems} />
+  </div>
+</Document>

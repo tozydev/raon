@@ -1,63 +1,251 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+@import "./scenes.css";
+
+/*
+ * Theme: <html data-theme="day|night">. Day values are defined in @theme; night overrides them.
+ * Radius, spacing and font sizes use Tailwind's default scale.
+ */
+
+@custom-variant night (&:where([data-theme="night"], [data-theme="night"] *));
+/* `dark:` is kept for pages not yet migrated. */
+@custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
 
 @theme {
-  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-vietnam), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-page: #eef3f8;
+  --color-ink: #13202f;
+  --color-body: #26364a;
+  --color-sub: #44546a;
+  --color-on-sky: #0f1c2b;
+  --color-on-sky-sub: #1f3550;
+  --color-glass: rgb(255 255 255 / 0.68);
+  --color-tile: rgb(255 255 255 / 0.8);
+  --color-panel: rgb(255 255 255 / 0.82);
+  --color-read: rgb(255 255 255 / 0.92);
+  --color-dock: rgb(255 255 255 / 0.92);
+  --color-border: rgb(255 255 255 / 0.85);
+  --color-line: rgb(19 32 47 / 0.12);
+  --color-chip: rgb(19 32 47 / 0.06);
+  --color-hover: rgb(127 127 127 / 0.1);
+  --color-active: #13202f;
+  --color-on-active: #fff;
+  --color-accent: #2b66a8;
+  --color-accent-ink: #1f4f86;
+  --color-cover: #d7e6f0;
+  --color-cover-1: #cfe3f2;
+  --color-cover-2: #d6e9cc;
+  --color-cover-3: #f3e1cf;
+  --color-code: #1b2433;
+  --color-code-ink: #e4e9f2;
+  --color-wip: #2b66a8;
+  --color-done: #3f8a4e;
+  --color-scrim: rgb(10 16 32 / 0.6);
+
+  --radius-island: 1.5rem;
+  --shadow-island: 0 0.625rem 1.875rem rgb(31 58 92 / 0.14);
+  --shadow-island-lg: 0 1rem 2.5rem rgb(31 58 92 / 0.16);
+  --text-shadow-sky: 0 1px 1.125rem rgb(255 255 255 / 0.35);
+  --breakpoint-toc: 75rem;
 }
 
-body {
-  font-family: var(--font-sans);
-}
+@layer base {
+  [data-theme="night"] {
+    color-scheme: dark;
+    --color-page: #0b1230;
+    --color-ink: #edf0fa;
+    --color-body: #d3daec;
+    --color-sub: #aeb9d6;
+    --color-on-sky: #f2f4fb;
+    --color-on-sky-sub: #c3cce6;
+    --color-glass: rgb(15 22 50 / 0.62);
+    --color-tile: rgb(12 18 44 / 0.78);
+    --color-panel: rgb(12 18 44 / 0.82);
+    --color-read: rgb(12 18 44 / 0.92);
+    --color-dock: rgb(24 32 66 / 0.94);
+    --color-border: rgb(255 255 255 / 0.12);
+    --color-line: rgb(255 255 255 / 0.12);
+    --color-chip: rgb(255 255 255 / 0.08);
+    --color-hover: rgb(127 127 127 / 0.16);
+    --color-active: #edf0fa;
+    --color-on-active: #0b1230;
+    --color-accent: #ffd27a;
+    --color-accent-ink: #ffd27a;
+    --color-cover: #1c2750;
+    --color-cover-1: #22305c;
+    --color-cover-2: #1e3a4e;
+    --color-cover-3: #3a3250;
+    --color-code: #070c20;
+    --color-code-ink: #d9e0f2;
+    --color-wip: #ffd27a;
+    --color-done: #7bc48a;
+    --shadow-island: 0 0.625rem 1.875rem rgb(0 0 0 / 0.4);
+    --shadow-island-lg: 0 1rem 2.5rem rgb(0 0 0 / 0.45);
+    --text-shadow-sky: 0 2px 1.5rem rgb(5 10 30 / 0.5);
+  }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-heading);
-}
+  @media (width < 40rem) {
+    :root {
+      --radius-island: 1.375rem;
+    }
+  }
 
-code,
-kbd,
-samp,
-pre {
-  font-family: var(--font-mono);
-}
+  html {
+    @apply bg-page text-ink;
+  }
 
-.prose :where(h1, h2, h3, h4, h5, h6):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-  font-family: var(--font-heading);
-}
+  body {
+    @apply font-sans antialiased;
+  }
 
-.prose :where(code, pre):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-  font-family: var(--font-mono);
-}
+  /* Focus: ink outline with an on-active halo for contrast on any background. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-on-active);
+  }
 
-@custom-variant dark (&:where(.dark, .dark *));
-
-@utility no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
+  mark {
+    @apply rounded-xs bg-yellow-500/25 px-0.5 text-inherit;
   }
 }
 
-mark {
-  background-color: rgba(234, 179, 8, 0.2);
-  color: inherit;
-  border-radius: 2px;
-  padding: 0 2px;
+/* ---------- Utilities ---------- */
+
+/* Blur + border only; pair with a background: bg-glass, bg-tile, bg-panel, bg-read or bg-dock. */
+@utility glass {
+  @apply border-border border backdrop-blur-[1.25rem] backdrop-saturate-140;
 }
 
-:is(.dark) mark {
-  background-color: rgba(234, 179, 8, 0.3);
-  color: inherit;
+/* Focus ring drawn inside, for elements clipped by overflow: hidden. */
+@utility focus-inset {
+  &:focus-visible {
+    outline-offset: -4px;
+    box-shadow: inset 0 0 0 6px var(--color-on-active);
+  }
 }
 
-/* Ẩn widget title khi hiển thị */
+/* Extends a link's hit area to its positioned ancestor. */
+@utility stretched-link {
+  &::after {
+    @apply absolute inset-0 z-1 rounded-[inherit] content-[''];
+  }
+}
+
+/* Hover lift for clickable elements. */
+@utility lift {
+  @apply transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0;
+}
+
+/* Text placed directly on the scene. */
+@utility on-sky {
+  @apply text-on-sky text-shadow-sky;
+}
+
+/* ---------- Type scale ---------- */
+
+@utility t-display {
+  @apply text-[clamp(3.5rem,9vw,8rem)] leading-none font-bold tracking-[-0.045em];
+}
+@utility t-h1 {
+  @apply text-[2.75rem] leading-tight font-bold tracking-[-0.03em] max-sm:text-4xl;
+}
+@utility t-h1-post {
+  @apply text-[2.5rem] leading-[1.15] font-bold tracking-[-0.025em] max-sm:text-[1.75rem];
+}
+@utility t-h2 {
+  @apply text-2xl leading-snug font-bold tracking-[-0.01em] max-sm:text-[1.3125rem];
+}
+@utility t-card {
+  @apply text-lg leading-snug font-semibold max-sm:text-base;
+}
+@utility t-lead {
+  @apply text-sub text-[1.1875rem] leading-relaxed max-sm:text-base;
+}
+@utility t-body {
+  @apply text-body text-[1.0625rem] leading-[1.8] max-sm:text-base max-sm:leading-[1.75];
+}
+@utility t-meta {
+  @apply text-sub text-[0.8125rem] max-sm:text-xs;
+}
+@utility t-label {
+  @apply text-sub text-xs font-semibold tracking-[0.06em] uppercase;
+}
+@utility t-code {
+  @apply font-mono text-sm leading-[1.7] max-sm:text-[0.8125rem];
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes drift {
+  to {
+    transform: translateX(4.375rem);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+@layer components {
+  .scene-drift {
+    animation: drift 140s ease-in-out infinite alternate;
+  }
+  .scene-drift-alt {
+    animation: drift 160s ease-in-out infinite alternate-reverse;
+  }
+  .scene-spin {
+    animation: spin 40s linear infinite;
+  }
+  .scene-sway {
+    animation: sway 6s ease-in-out infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.scene-drift, .scene-drift-alt, .scene-spin, .scene-sway) {
+      animation: none;
+    }
+  }
+
+  /* ---------- Scene ---------- */
+
+  .scene {
+    @apply pointer-events-none inset-0 z-0 overflow-hidden;
+    background: var(--sc-bg);
+  }
+  .scene > :is(.scene-art, img, picture > img) {
+    @apply absolute inset-0 block size-full object-cover object-bottom;
+  }
+  /* Below sm: fill the height and center the crop on --m-cx. */
+  @media (width < 40rem) {
+    .scene {
+      container-type: size;
+    }
+    .scene > .scene-art {
+      inset: auto;
+      top: calc(var(--m-y) * -100cqh / var(--m-h));
+      height: calc(900 * 100cqh / var(--m-h));
+      width: calc(1440 * 100cqh / var(--m-h));
+      left: clamp(
+        calc(100cqw - 1440 * 100cqh / var(--m-h)),
+        calc(50cqw - var(--m-cx) * 100cqh / var(--m-h)),
+        0px
+      );
+    }
+  }
+}
+
+/* Hides widget titles on pages not yet migrated. */
 .widget__title,
 .widget h3 {
   display: none !important;

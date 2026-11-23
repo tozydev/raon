@@ -1,0 +1,96 @@
+---
+/**
+ * Full-screen image viewer built on <dialog>. Arrow keys change the image; Esc closes.
+ * Dispatches `lightbox:change` (detail: index). Open with `dialog.goTo(i); dialog.showModal()`.
+ */
+import type { Picture } from "../../utils/media"
+import Icon from "../ui/Icon.astro"
+import Cover from "./Cover.astro"
+
+interface Props {
+  id: string
+  images: Picture[]
+  label: string
+}
+
+const { id, images, label } = Astro.props
+const btn = "glass bg-glass text-ink grid size-11 cursor-pointer place-items-center rounded-full"
+---
+
+<dialog
+  id={id}
+  data-lightbox-dialog
+  aria-label={label}
+  class="m-auto h-dvh max-h-none w-dvw max-w-none bg-transparent p-0 backdrop:bg-[rgba(10,16,32,0.85)]"
+>
+  <div
+    data-lb-backdrop
+    class="flex size-full flex-col items-center justify-center gap-4 p-4 sm:p-10"
+  >
+    <div data-lb-backdrop class="relative flex min-h-0 w-full flex-1 items-center justify-center">
+      {images.map((pic, i) => (
+        <figure
+          data-lb-slide
+          hidden={i !== 0}
+          class="m-0 flex size-full flex-col items-center justify-center gap-3"
+        >
+          <div class="min-h-0 w-full max-w-300 flex-1 overflow-hidden rounded-2xl [&_img]:object-contain">
+            <Cover {...pic} />
+          </div>
+          <figcaption class="text-center text-sm text-white/85">{pic.alt}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" data-lb-prev aria-label="Ảnh trước" class={btn}>
+        <Icon name="chevron-left" strokeWidth={2} />
+      </button>
+      <span
+        data-lb-count
+        aria-live="polite"
+        class="tnum min-w-14 text-center text-sm font-semibold text-white"
+      >
+        1 / {images.length}
+      </span>
+      <button type="button" data-lb-next aria-label="Ảnh sau" class={btn}>
+        <Icon name="chevron-right" strokeWidth={2} />
+      </button>
+      <form method="dialog" class="ml-2">
+        <button type="submit" aria-label="Đóng" class={btn}>
+          <Icon name="close" strokeWidth={2} />
+        </button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  type Lightbox = HTMLDialogElement & { goTo?: (i: number) => void }
+
+  document.querySelectorAll<Lightbox>("[data-lightbox-dialog]").forEach((dialog) => {
+    const slides = [...dialog.querySelectorAll<HTMLElement>("[data-lb-slide]")]
+    const count = dialog.querySelector<HTMLElement>("[data-lb-count]")
+    let index = 0
+
+    const goTo = (i: number, notify = false) => {
+      index = (i + slides.length) % slides.length
+      slides.forEach((s, n) => (s.hidden = n !== index))
+      if (count) count.textContent = `${index + 1} / ${slides.length}`
+      if (notify) dialog.dispatchEvent(new CustomEvent("lightbox:change", { detail: index }))
+    }
+    dialog.goTo = (i) => goTo(i)
+
+    dialog.querySelector("[data-lb-prev]")?.addEventListener("click", () => goTo(index - 1, true))
+    dialog.querySelector("[data-lb-next]")?.addEventListener("click", () => goTo(index + 1, true))
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") goTo(index - 1, true)
+      else if (e.key === "ArrowRight") goTo(index + 1, true)
+    })
+    // Close when clicking outside the image.
+    dialog.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement
+      if (t === dialog || t.hasAttribute("data-lb-backdrop") || t.hasAttribute("data-lb-slide"))
+        dialog.close()
+    })
+  })
+</script>

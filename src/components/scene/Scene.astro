@@ -1,0 +1,39 @@
+---
+/**
+ * Page background, hidden from assistive technology. Renders the named vector scene,
+ * or the default slot when provided (e.g. day and night images).
+ */
+import SceneHome from "./SceneHome.astro"
+import SceneLake from "./SceneLake.astro"
+import SceneTree from "./SceneTree.astro"
+import SceneWindmill from "./SceneWindmill.astro"
+
+export type SceneName = "home" | "lake" | "windmill" | "tree"
+
+interface Props {
+  name: SceneName
+  /** `fixed` for scrolling pages, `absolute` for single-screen pages. */
+  position?: "fixed" | "absolute"
+  class?: string
+}
+
+const { name, position = "fixed", class: className } = Astro.props
+
+/** Crop below `sm`, in viewBox units: horizontal center, top and visible height. */
+const mobileCrop: Record<SceneName, { cx: number; y: number; h: number }> = {
+  home: { cx: 1200, y: 0, h: 900 },
+  lake: { cx: 1230, y: 0, h: 900 },
+  windmill: { cx: 1200, y: 260, h: 640 },
+  tree: { cx: 240, y: 200, h: 640 },
+}
+const crop = mobileCrop[name]
+const Art = { home: SceneHome, lake: SceneLake, windmill: SceneWindmill, tree: SceneTree }[name]
+---
+
+<div
+  aria-hidden="true"
+  class:list={["scene", `scene--${name}`, position === "fixed" ? "fixed" : "absolute", className]}
+  style={`--m-cx: ${crop.cx}; --m-y: ${crop.y}; --m-h: ${crop.h}`}
+>
+  {Astro.slots.has("default") ? <slot /> : <Art />}
+</div>

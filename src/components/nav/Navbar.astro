@@ -1,0 +1,49 @@
+---
+/** Primary navigation from `sm` up: a floating pill at the top center. */
+import type { NavItem } from "../../utils/site-chrome"
+import { navCurrent } from "../../utils/site-chrome"
+import type { Theme } from "../../utils/theme"
+import LangSwitch from "./LangSwitch.astro"
+import Logo from "./Logo.astro"
+import ThemeToggle from "./ThemeToggle.astro"
+
+interface Props {
+  /** Primary menu items. The home item is omitted; the logo links home. */
+  items: NavItem[]
+  /** Link to this page in the other language, when one exists. */
+  lang?: { href: string; to: "vi" | "en" }
+  theme?: Theme
+  label?: string
+  class?: string
+}
+
+const { items, lang, theme, label = "Điều hướng chính", class: className } = Astro.props
+const isHome = (url: string) => (new URL(url, Astro.url).pathname.replace(/\/$/, "") || "/") === "/"
+const links = items.filter((item) => !isHome(item.url))
+---
+
+<header class:list={["relative z-20 hidden justify-center px-4 pt-5 sm:flex", className]}>
+  <nav
+    aria-label={label}
+    class="glass bg-glass shadow-island flex flex-wrap items-center justify-center gap-0.5 rounded-full p-1.25"
+  >
+    <Logo current={Astro.url.pathname === "/"} />
+    {links.map((item) => {
+      const current = navCurrent(item.url, Astro.url)
+      return (
+        <a
+          href={item.url}
+          target={item.target}
+          rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+          aria-current={current}
+          class="text-ink flex h-11 items-center rounded-full px-4 text-sm font-medium no-underline transition-colors hover:bg-hover aria-[current]:bg-chip aria-[current]:font-semibold"
+        >
+          {item.label}
+        </a>
+      )
+    })}
+    <span aria-hidden="true" class="bg-line mx-1.5 h-5.5 w-px"></span>
+    {lang && <LangSwitch href={lang.href} to={lang.to} />}
+    <ThemeToggle theme={theme} class="ml-0.5" />
+  </nav>
+</header>

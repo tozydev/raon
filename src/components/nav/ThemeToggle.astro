@@ -1,0 +1,74 @@
+---
+import type { Theme } from "../../utils/theme"
+import Icon from "../ui/Icon.astro"
+
+interface Props {
+  /** Theme from the cookie, if known at render time. The client script updates the label otherwise. */
+  theme?: Theme
+  /** 44 = 2.75rem, 38 = 2.375rem (inside the mobile bar pill). */
+  size?: 44 | 38
+  class?: string
+}
+
+const { theme, size = 44, class: className } = Astro.props
+const toNight = "Chuyển sang chế độ đêm"
+const toDay = "Chuyển sang chế độ ngày"
+const label = theme === "night" ? toDay : toNight
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-label-night={toNight}
+  data-label-day={toDay}
+  aria-label={label}
+  title={label}
+  class:list={[
+    "bg-chip text-ink grid shrink-0 cursor-pointer place-items-center rounded-full transition-colors hover:bg-hover",
+    size === 44 ? "size-11" : "size-9.5",
+    className,
+  ]}
+>
+  <Icon name="moon" class="night:hidden" />
+  <Icon name="sun" class="hidden night:block" />
+</button>
+
+<script>
+  import { THEME_COOKIE } from "../../utils/theme"
+
+  const root = document.documentElement
+  const media = window.matchMedia("(prefers-color-scheme: dark)")
+
+  const hasCookie = () => document.cookie.split("; ").some((c) => c.startsWith(`${THEME_COOKIE}=`))
+
+  function syncLabels() {
+    const night = root.dataset.theme === "night"
+    document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((btn) => {
+      const label = (night ? btn.dataset.labelDay : btn.dataset.labelNight) ?? ""
+      btn.setAttribute("aria-label", label)
+      btn.title = label
+    })
+  }
+
+  function apply(theme: "day" | "night", persist: boolean) {
+    root.dataset.theme = theme
+    if (persist) {
+      const secure = location.protocol === "https:" ? "; Secure" : ""
+      document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; SameSite=Lax${secure}`
+    }
+    syncLabels()
+  }
+
+  document.addEventListener("click", (event) => {
+    const btn = (event.target as Element | null)?.closest("[data-theme-toggle]")
+    if (!btn) return
+    apply(root.dataset.theme === "night" ? "day" : "night", true)
+  })
+
+  // Follow the system preference until a theme is saved.
+  media.addEventListener("change", (e) => {
+    if (!hasCookie()) apply(e.matches ? "night" : "day", false)
+  })
+
+  syncLabels()
+</script>

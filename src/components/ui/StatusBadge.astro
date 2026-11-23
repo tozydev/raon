@@ -1,0 +1,16 @@
+---
+/** Project status as text with a colored dot. */
+interface Props {
+  status: "wip" | "done"
+  label?: string
+}
+const { status, label = status === "wip" ? "Đang làm" : "Đã xong" } = Astro.props
+---
+
+<span class="t-meta inline-flex items-center gap-1.5">
+  <span
+    aria-hidden="true"
+    class:list={["size-2 rounded-full", status === "wip" ? "bg-wip" : "bg-done"]}
+  ></span>
+  {label}
+</span>

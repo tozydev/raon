@@ -1,0 +1,31 @@
+---
+/**
+ * Link to the current page in another language, labelled with the target language code.
+ * When no translation exists, link to the listing page of that language.
+ */
+interface Props {
+  href: string
+  /** Language the link leads to. */
+  to: "vi" | "en"
+  size?: 44 | 38
+  class?: string
+}
+
+const { href, to, size = 44, class: className } = Astro.props
+const label = to === "en" ? "Read in English" : "Đọc bằng tiếng Việt"
+---
+
+<a
+  href={href}
+  hreflang={to}
+  lang={to}
+  aria-label={label}
+  title={label}
+  class:list={[
+    "bg-chip text-ink grid shrink-0 place-items-center rounded-full font-bold tracking-[0.04em] no-underline transition-colors hover:bg-hover",
+    size === 44 ? "size-11 text-[0.8125rem]" : "size-9.5 text-xs",
+    className,
+  ]}
+>
+  {to.toUpperCase()}
+</a>

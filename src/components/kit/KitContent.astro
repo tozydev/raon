@@ -1,0 +1,197 @@
+---
+import Callout from "../article/Callout.astro"
+import CodeBlock from "../article/CodeBlock.astro"
+import Prose from "../article/Prose.astro"
+import Toc from "../article/Toc.astro"
+import PostArchive from "../posts/PostArchive.astro"
+import PostCard from "../posts/PostCard.astro"
+import PrevNext from "../posts/PrevNext.astro"
+import ReadNext from "../posts/ReadNext.astro"
+import KitDoc from "./KitDoc.astro"
+import KitPreview from "./KitPreview.astro"
+import KitSection from "./KitSection.astro"
+import KitSpecimen from "./KitSpecimen.astro"
+
+const archive = [
+  { href: "#post-archive", title: "Tiêu đề bài viết", date: new Date("2026-11-02"), tags: ["kotlin", "android"] },
+  { href: "#post-archive", title: "Tiêu đề bài viết", date: new Date("2026-09-18"), tags: ["astro", "css", "web"] },
+  { href: "#post-archive", title: "Tiêu đề bài viết", date: new Date("2025-12-30"), tags: ["web"] },
+]
+
+const toc = [
+  { depth: 2, text: "Mục thứ nhất", slug: "kit-toc-1" },
+  { depth: 2, text: "Mục thứ hai", slug: "kit-toc-2" },
+  { depth: 2, text: "Mục thứ ba", slug: "kit-toc-3" },
+]
+
+const sample = `export function greet(name: string): string {
+  return \`Xin chào, \${name}\`
+}`
+---
+
+<KitSection id="content" title="Nội dung" description="Thẻ và danh sách bài viết, định dạng nội dung bài và mục lục.">
+  <KitDoc
+    id="post-card"
+    name="PostCard"
+    description="Thẻ nổi bật cho bài mới nhất. Toàn bộ thẻ bấm được thông qua liên kết ở tiêu đề."
+    source="components/posts/PostCard.astro"
+    notes={["Ảnh bìa là tùy chọn; không có ảnh thì thẻ chỉ gồm chữ."]}
+  >
+    <KitPreview>
+      <KitSpecimen label="Có ảnh bìa" class="w-150 max-w-full">
+        <PostCard
+          href="#post-card"
+          title="Tiêu đề bài viết"
+          excerpt="Đoạn trích hai đến ba dòng tóm tắt nội dung bài viết."
+          date="22/11/2026"
+          datetime="2026-11-22"
+          tags={[{ name: "astro", href: "#post-card" }, { name: "css", href: "#post-card" }]}
+          cover={{ alt: "Ảnh bìa", tone: 1 }}
+          headingLevel={4}
+        />
+      </KitSpecimen>
+      <KitSpecimen label="Không ảnh bìa" class="w-100 max-w-full">
+        <PostCard
+          href="#post-card"
+          title="Tiêu đề bài viết"
+          excerpt="Đoạn trích hai đến ba dòng tóm tắt nội dung bài viết."
+          date="22/11/2026"
+          datetime="2026-11-22"
+          headingLevel={4}
+        />
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="post-archive"
+    name="PostArchive"
+    description="Danh sách bài viết nhóm theo năm. Mỗi hàng gồm ngày, tiêu đề và tối đa hai tag."
+    source="components/posts/PostArchive.astro"
+    notes={["Tag vượt quá hai được gộp thành “+N”.", "Không hiển thị đoạn trích, ảnh hay thời gian đọc."]}
+  >
+    <KitPreview>
+      <PostArchive posts={archive} class="w-130 max-w-full" />
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="read-next"
+    name="ReadNext"
+    description="Gợi ý tối đa hai bài có nhiều tag chung nhất với bài hiện tại."
+    source="components/posts/ReadNext.astro"
+  >
+    <KitPreview>
+      <ReadNext
+        class="w-75 max-w-full"
+        posts={[
+          { href: "#read-next", title: "Tiêu đề bài viết", date: "02/11/2026", tags: ["kotlin"] },
+          { href: "#read-next", title: "Tiêu đề bài viết", date: "18/09/2026", tags: ["astro"] },
+        ]}
+      />
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="prev-next"
+    name="PrevNext"
+    description="Liên kết tới bài trước và bài tiếp theo ở cuối bài viết."
+    source="components/posts/PrevNext.astro"
+  >
+    <KitPreview>
+      <PrevNext
+        class="w-full"
+        prev={{ href: "#prev-next", title: "Tiêu đề bài trước" }}
+        next={{ href: "#prev-next", title: "Tiêu đề bài tiếp theo" }}
+      />
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="prose"
+    name="Prose"
+    description="Định dạng cho nội dung dài: tiêu đề có liên kết neo, liên kết, code nội dòng, phím tắt, chú thích, trích dẫn, danh sách và bảng."
+    source="components/article/Prose.astro"
+    notes={[
+      "Nội dung Portable Text dùng ArticleBody, đã bọc sẵn Prose.",
+      "Bảng đặt trong div.table-frame có tabindex=\"0\" để cuộn ngang bằng bàn phím.",
+    ]}
+  >
+    <div class="glass bg-read rounded-island px-9 py-8 max-sm:px-5">
+      <Prose>
+        <p>
+          Đoạn văn có <code>code()</code>, phím <kbd>Ctrl</kbd> + <kbd>K</kbd>, chú thích<sup
+            ><a href="#prose" class="footnote-ref">1</a></sup
+          > và <a href="#prose">liên kết</a>.
+        </p>
+        <h2 id="kit-heading">
+          Tiêu đề mục<a href="#kit-heading" class="heading-anchor" aria-label="Liên kết tới mục này">#</a>
+        </h2>
+        <p>Liên kết neo hiển thị khi hover hoặc focus vào tiêu đề.</p>
+        <blockquote><p>Trích dẫn.</p></blockquote>
+        <ul>
+          <li>Mục danh sách</li>
+          <li>Mục danh sách</li>
+        </ul>
+        <div class="table-frame" tabindex="0" role="region" aria-label="Bảng ví dụ">
+          <table>
+            <thead>
+              <tr><th scope="col">Cột</th><th scope="col">Cột</th><th scope="col">Cột</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Hàng 1</td><td>Giá trị</td><td>Giá trị</td></tr>
+              <tr><td>Hàng 2</td><td>Giá trị</td><td>Giá trị</td></tr>
+              <tr><td>Hàng 3</td><td>Giá trị</td><td>Giá trị</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </Prose>
+    </div>
+  </KitDoc>
+
+  <KitDoc
+    id="code-block"
+    name="CodeBlock"
+    description="Khối code có tên file và nút sao chép, tô màu bằng Shiki."
+    source="components/article/CodeBlock.astro"
+    notes={["Trên desktop, khối code rộng hơn cột chữ 2rem mỗi bên (bleed).", "Dưới 40rem, nút sao chép chỉ còn icon."]}
+  >
+    <div class="glass bg-read rounded-island px-9 py-8 max-sm:px-5">
+      <Prose>
+        <CodeBlock code={sample} lang="ts" filename="greet.ts" />
+      </Prose>
+    </div>
+  </KitDoc>
+
+  <KitDoc
+    id="callout"
+    name="Callout"
+    description="Ghi chú nổi bật trong bài. Loại ghi chú được thể hiện bằng nhãn chữ và icon, không chỉ bằng màu."
+    source="components/article/Callout.astro"
+  >
+    <KitPreview surface="plain" class="flex-col gap-3!">
+      <Callout class="w-full">Nội dung ghi chú.</Callout>
+      <Callout kind="tip" class="w-full">Nội dung mẹo.</Callout>
+      <Callout kind="warning" class="w-full">Nội dung lưu ý.</Callout>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="toc"
+    name="Toc"
+    description={'Mục lục của bài, chỉ hiển thị khi bài có từ ba mục H2 trở lên. Mục đang đọc có aria-current="location".'}
+    source="components/article/Toc.astro"
+    notes={["sticky: island bám bên phải, chỉ hiện từ 75rem.", "inline: phần tử <details> đóng sẵn, dùng trên màn hình hẹp."]}
+  >
+    <KitPreview>
+      <KitSpecimen label="sticky">
+        <Toc items={toc} class="static! flex!" />
+      </KitSpecimen>
+      <KitSpecimen label="inline" class="w-93 max-w-full">
+        <div class="glass bg-read w-full rounded-island p-4">
+          <Toc items={toc} variant="inline" />
+        </div>
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+</KitSection>

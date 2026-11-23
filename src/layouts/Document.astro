@@ -1,0 +1,116 @@
+---
+/**
+ * HTML document shared by all layouts: head (EmDash SEO, fonts, theme script) and EmDash body hooks.
+ */
+import { Font } from "astro:assets"
+import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui"
+import { createPublicPageContext } from "emdash/page"
+import { getSiteLocale } from "../utils/locale"
+import { readTheme } from "../utils/theme"
+import "../styles/main.css"
+
+export interface DocumentProps {
+  title: string
+  pageTitle?: string | null
+  description?: string | null
+  image?: string | null
+  canonical?: string | null
+  robots?: string | null
+  type?: "website" | "article"
+  publishedTime?: string | null
+  modifiedTime?: string | null
+  author?: string | null
+  /** Content reference for plugin page contributions. */
+  content?: { collection: string; id: string; slug?: string | null }
+}
+
+interface Props extends DocumentProps {
+  siteTitle: string
+  siteTagline: string
+  bodyClass?: string
+}
+
+const {
+  title,
+  pageTitle,
+  description,
+  image,
+  canonical,
+  robots,
+  type = "website",
+  publishedTime,
+  modifiedTime,
+  author,
+  content,
+  siteTitle,
+  siteTagline,
+  bodyClass,
+} = Astro.props
+
+const titleIncludesSiteName =
+  title === siteTitle || title.endsWith(` | ${siteTitle}`) || title.endsWith(` — ${siteTitle}`)
+const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`
+
+const pageCtx = createPublicPageContext({
+  Astro,
+  kind: content ? "content" : "custom",
+  pageType: type,
+  title: fullTitle,
+  pageTitle: pageTitle ?? title,
+  description: description ?? siteTagline,
+  canonical,
+  image,
+  content,
+  seo: { ogImage: image, robots },
+  articleMeta: { publishedTime, modifiedTime, author },
+  siteName: siteTitle,
+})
+
+const lang = getSiteLocale() ?? Astro.currentLocale ?? "vi"
+const theme = readTheme(Astro.cookies)
+---
+
+<!doctype html>
+<html lang={lang} data-theme={theme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script is:inline>
+      ;(function () {
+        var d = document.documentElement
+        if (!d.dataset.theme) {
+          d.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "night"
+            : "day"
+        }
+      })()
+    </script>
+    <meta name="theme-color" content="#B9DCF2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1230" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/_raon/images/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/_raon/images/favicon-96x96.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/_raon/images/apple-touch-icon.png" />
+    <Font
+      cssVariable="--font-vietnam"
+      preload={[
+        { weight: "400", style: "normal" },
+        { weight: "700", style: "normal" },
+      ]}
+    />
+    <Font cssVariable="--font-jetbrains" />
+    <title>{fullTitle}</title>
+    <EmDashHead page={pageCtx} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteTitle} RSS Feed`}
+      href="/rss.xml"
+    />
+  </head>
+  <body class={bodyClass}>
+    <EmDashBodyStart page={pageCtx} />
+    <slot />
+    <EmDashBodyEnd page={pageCtx} />
+  </body>
+</html>

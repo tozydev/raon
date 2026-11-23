@@ -1,0 +1,199 @@
+---
+import LangSwitch from "../nav/LangSwitch.astro"
+import ThemeToggle from "../nav/ThemeToggle.astro"
+import Button from "../ui/Button.astro"
+import IconButton from "../ui/IconButton.astro"
+import SectionLabel from "../ui/SectionLabel.astro"
+import SkyPill from "../ui/SkyPill.astro"
+import StatusBadge from "../ui/StatusBadge.astro"
+import Tag from "../ui/Tag.astro"
+import TagFilter from "../ui/TagFilter.astro"
+import TextLink from "../ui/TextLink.astro"
+import KitDoc from "./KitDoc.astro"
+import KitPreview from "./KitPreview.astro"
+import KitSection from "./KitSection.astro"
+import KitSpecimen from "./KitSpecimen.astro"
+
+const tags = [
+  { name: "astro", href: "#tag-filter", count: 5 },
+  { name: "kotlin", href: "#tag-filter", count: 4 },
+  { name: "android", href: "#tag-filter", count: 3 },
+  { name: "css", href: "#tag-filter", count: 2 },
+]
+---
+
+<KitSection
+  id="components"
+  title="Thành phần"
+  description="Các phần tử tương tác cơ bản dùng chung cho mọi trang."
+>
+  <KitDoc
+    id="button"
+    name="Button"
+    description="Nút chữ, render <a> khi có href và <button> khi không có."
+    source="components/ui/Button.astro"
+    notes={["Mỗi vùng chỉ có một nút primary.", 'external thêm target="_blank" và dấu ↗.']}
+  >
+    <KitPreview surface="plain">
+      <KitSpecimen label="primary">
+        <Button href="#button">Xem chi tiết</Button>
+      </KitSpecimen>
+      <KitSpecimen label="primary · external">
+        <Button href="#button" external>
+          Dùng thử
+        </Button>
+      </KitSpecimen>
+      <KitSpecimen label="secondary">
+        <Button variant="secondary">Mã nguồn</Button>
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="icon-button"
+    name="IconButton"
+    description="Nút tròn chỉ có icon, kích thước 2.75rem (2.375rem khi size={38})."
+    source="components/ui/IconButton.astro"
+    notes={[
+      "label là bắt buộc, dùng cho aria-label và title; ghi rõ đối tượng, ví dụ “Tên dự án · Mã nguồn trên GitHub”.",
+    ]}
+  >
+    <KitPreview>
+      <KitSpecimen label="chip">
+        <IconButton icon="github" label="Mã nguồn trên GitHub" href="#icon-button" />
+      </KitSpecimen>
+      <KitSpecimen label="ghost">
+        <IconButton icon="external" label="Xem bản demo" href="#icon-button" variant="ghost" />
+      </KitSpecimen>
+      <KitSpecimen label="glass">
+        <IconButton icon="rss" label="RSS" href="#icon-button" variant="glass" />
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="sky-pill"
+    name="SkyPill"
+    description="Liên kết dạng pill đặt trực tiếp trên nền trời: nền kính, không đổ bóng."
+    source="components/ui/SkyPill.astro"
+    notes={["Liên kết chính có chữ; liên kết phụ chỉ có icon và dùng iconOnlyLabel."]}
+  >
+    <KitPreview>
+      <KitSpecimen label="icon + chữ">
+        <SkyPill href="#sky-pill" icon="github">
+          GitHub
+        </SkyPill>
+      </KitSpecimen>
+      <KitSpecimen label="chỉ icon">
+        <SkyPill href="#sky-pill" icon="linkedin" iconOnlyLabel="LinkedIn" />
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="text-link"
+    name="TextLink"
+    description="Liên kết trong đoạn văn: màu chữ chính, gạch chân mảnh, dày hơn khi hover."
+    source="components/ui/TextLink.astro"
+  >
+    <KitPreview surface="plain">
+      <p class="t-body m-0">
+        Văn bản có <TextLink href="#text-link">liên kết</TextLink> ở giữa câu.
+      </p>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="tag"
+    name="Tag"
+    description="Liên kết tag trong dòng meta, cùng cỡ và màu với meta, vùng bấm tối thiểu 1.75rem."
+    source="components/ui/Tag.astro"
+  >
+    <KitPreview surface="plain">
+      <p class="t-meta m-0 flex flex-wrap items-center gap-x-2.5">
+        <span>22/11/2026</span>
+        <span aria-hidden="true">·</span>
+        <Tag href="#tag" name="astro" />
+        <Tag href="#tag" name="kotlin" />
+      </p>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="tag-filter"
+    name="TagFilter"
+    description="Bộ lọc danh sách bài theo tag. Mỗi mục là một liên kết; mục đang chọn có aria-current."
+    source="components/ui/TagFilter.astro"
+    notes={[
+      "Chỉ hiển thị khi có ít nhất 2 tag, mỗi tag có ít nhất 2 bài.",
+      "Tối đa 6 tag, sắp theo số bài.",
+    ]}
+  >
+    <KitPreview surface="plain">
+      <TagFilter tags={tags} allHref="#tag-filter" current="kotlin" />
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="section-label"
+    name="SectionLabel"
+    description="Nhãn nhỏ viết hoa đặt trên một nhóm nội dung."
+    source="components/ui/SectionLabel.astro"
+  >
+    <KitPreview surface="plain">
+      <SectionLabel>Mới nhất</SectionLabel>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="status-badge"
+    name="StatusBadge"
+    description="Trạng thái dự án. Ý nghĩa nằm ở chữ; chấm màu chỉ bổ trợ."
+    source="components/ui/StatusBadge.astro"
+  >
+    <KitPreview surface="plain">
+      <KitSpecimen label="wip">
+        <StatusBadge status="wip" />
+      </KitSpecimen>
+      <KitSpecimen label="done">
+        <StatusBadge status="done" />
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="lang-switch"
+    name="LangSwitch"
+    description="Liên kết tới bản dịch của trang hiện tại, hiển thị mã ngôn ngữ đích."
+    source="components/nav/LangSwitch.astro"
+    notes={[
+      "Khi trang chưa có bản dịch, trỏ về trang danh sách của ngôn ngữ kia.",
+      "Đặt hreflang và lang theo ngôn ngữ đích.",
+    ]}
+  >
+    <KitPreview>
+      <KitSpecimen label="44">
+        <LangSwitch href="#lang-switch" to="en" />
+      </KitSpecimen>
+      <KitSpecimen label="38">
+        <LangSwitch href="#lang-switch" to="vi" size={38} />
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="theme-toggle"
+    name="ThemeToggle"
+    description="Chuyển giữa theme ngày và đêm, lưu lựa chọn vào cookie. Icon hiển thị theme sẽ chuyển tới."
+    source="components/nav/ThemeToggle.astro"
+  >
+    <KitPreview>
+      <KitSpecimen label="44">
+        <ThemeToggle />
+      </KitSpecimen>
+      <KitSpecimen label="38">
+        <ThemeToggle size={38} />
+      </KitSpecimen>
+    </KitPreview>
+  </KitDoc>
+</KitSection>

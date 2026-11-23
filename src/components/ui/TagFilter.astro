@@ -1,0 +1,54 @@
+---
+/**
+ * Tag filter for a post list. The selected link has aria-current.
+ * Renders only when at least two tags meet `minPosts`; shows up to `max` tags.
+ */
+export interface TagOption {
+  name: string
+  href: string
+  count: number
+}
+
+interface Props {
+  tags: TagOption[]
+  /** URL of the unfiltered list. */
+  allHref: string
+  allLabel?: string
+  /** Name of the selected tag. */
+  current?: string
+  label?: string
+  max?: number
+  minPosts?: number
+}
+
+const {
+  tags,
+  allHref,
+  allLabel = "Tất cả",
+  current,
+  label = "Lọc theo tag",
+  max = 6,
+  minPosts = 2,
+} = Astro.props
+
+const shown = tags
+  .filter((t) => t.count >= minPosts)
+  .sort((a, b) => b.count - a.count)
+  .slice(0, max)
+
+const item =
+  "text-sub inline-flex h-11 items-center rounded-full px-3.5 text-sm font-medium no-underline transition-colors hover:bg-hover aria-[current]:bg-chip aria-[current]:font-semibold aria-[current]:text-ink"
+---
+
+{shown.length >= 2 && (
+  <nav aria-label={label} class="flex flex-wrap gap-0.5">
+    <a href={allHref} aria-current={current ? undefined : "page"} class={item}>
+      {allLabel}
+    </a>
+    {shown.map((t) => (
+      <a href={t.href} aria-current={t.name === current ? "page" : undefined} class={item}>
+        #{t.name}
+      </a>
+    ))}
+  </nav>
+)}

@@ -1,0 +1,32 @@
+---
+/** Image cell; renders a labelled placeholder when no image is set. */
+import { Image } from "emdash/ui"
+import type { Picture } from "../../utils/media"
+import Icon from "../ui/Icon.astro"
+
+interface Props extends Picture {
+  class?: string
+  priority?: boolean
+}
+
+const { image, alt, tone, class: className, priority = false } = Astro.props
+const tint = tone ? `var(--color-cover-${tone})` : "var(--color-cover)"
+---
+
+{image ? (
+  <Image
+    image={image}
+    alt={alt}
+    priority={priority}
+    class:list={["block size-full object-cover", className]}
+  />
+) : (
+  <span
+    role="img"
+    aria-label={alt}
+    class:list={["text-sub grid size-full place-items-center", className]}
+    style={`background: ${tint}`}
+  >
+    <Icon name="image" size={18} />
+  </span>
+)}

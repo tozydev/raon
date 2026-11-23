@@ -1,0 +1,26 @@
+---
+/**
+ * Portable Text block override: h2–h4 receive the id set by ArticleBody (`_anchor`) and an anchor link.
+ * Other styles use EmDash's default block.
+ */
+import { emdashComponents } from "emdash/ui"
+
+const DefaultBlock = (emdashComponents as { block: any }).block
+const { node } = Astro.props as { node: { style?: string; _anchor?: string } }
+const style = node?.style ?? "normal"
+const isHeading = /^h[234]$/.test(style) && !!node._anchor
+const Tag = style as "h2" | "h3" | "h4"
+---
+
+{isHeading ? (
+  <Tag id={node._anchor}>
+    <slot />
+    <a href={`#${node._anchor}`} class="heading-anchor" aria-label="Link tới mục này">
+      #
+    </a>
+  </Tag>
+) : (
+  <DefaultBlock {...Astro.props}>
+    <slot />
+  </DefaultBlock>
+)}

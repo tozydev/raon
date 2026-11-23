@@ -1,0 +1,42 @@
+---
+/**
+ * Preview of up to three images in one rounded frame; further images are summarised as "+N".
+ */
+import type { Picture } from "../../utils/media"
+import Cover from "./Cover.astro"
+
+interface Props {
+  images: Picture[]
+  /** Height classes. Default: h-55, h-42.5 below `sm`. */
+  class?: string
+}
+
+const { images, class: className = "h-55 max-sm:h-42.5" } = Astro.props
+const count = images.length
+const shown = images.slice(0, 3)
+const extra = count - shown.length
+const layout =
+  count <= 1
+    ? "grid-cols-1 grid-rows-1"
+    : count === 2
+      ? "grid-cols-2 grid-rows-1"
+      : "grid-cols-[2fr_1fr] grid-rows-2"
+---
+
+{count > 0 && (
+  <div class:list={["grid gap-1 overflow-hidden rounded-2xl", layout, className]}>
+    {shown.map((pic, i) => (
+      <span
+        class:list={["relative min-h-0 overflow-hidden", count >= 3 && i === 0 && "row-span-2"]}
+      >
+        <Cover {...pic} />
+        {extra > 0 && i === shown.length - 1 && (
+          <span class="bg-scrim absolute inset-0 grid place-items-center text-[0.9375rem] font-semibold text-white">
+            +{extra}
+            <span class="sr-only"> ảnh nữa</span>
+          </span>
+        )}
+      </span>
+    ))}
+  </div>
+)}

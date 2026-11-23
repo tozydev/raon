@@ -1,0 +1,35 @@
+---
+/** Related posts (up to two). Renders nothing when the list is empty. */
+import SectionLabel from "../ui/SectionLabel.astro"
+
+interface Props {
+  posts: { href: string; title: string; date: string; datetime?: string; tags?: string[] }[]
+  label?: string
+  class?: string
+}
+
+const { posts, label = "Đọc tiếp", class: className } = Astro.props
+const shown = posts.slice(0, 2)
+---
+
+{shown.length > 0 && (
+  <nav aria-label={label} class:list={["glass bg-glass rounded-island p-2", className]}>
+    <SectionLabel class="px-3 pt-2.5 pb-1">{label}</SectionLabel>
+    {shown.map((p) => (
+      <a
+        href={p.href}
+        class="group text-ink flex flex-col gap-0.75 rounded-2xl p-3 no-underline transition-colors hover:bg-hover"
+      >
+        <span class="text-base font-semibold underline-offset-4 group-hover:underline">
+          {p.title}
+        </span>
+        <span class="text-sub text-[0.8125rem]">
+          <time datetime={p.datetime} class="tnum">
+            {p.date}
+          </time>
+          {p.tags && p.tags.length > 0 && ` · ${p.tags.map((t) => `#${t}`).join(" ")}`}
+        </span>
+      </a>
+    ))}
+  </nav>
+)}

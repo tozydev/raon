@@ -1,0 +1,51 @@
+---
+/**
+ * Site footer: copyright and social links in a glass pill. Below `sm`, copyright only.
+ */
+import type { SocialLink } from "../../utils/site-chrome"
+import IconButton from "./IconButton.astro"
+import type { IconName } from "./icons"
+
+interface Props {
+  owner: string
+  social: SocialLink[]
+  email?: string
+  rss?: string | false
+  year?: number
+}
+
+const { owner, social, email, rss = "/rss.xml", year = new Date().getFullYear() } = Astro.props
+
+const known: Record<string, IconName> = { github: "github", linkedin: "linkedin" }
+const links: { icon: IconName; label: string; href: string; external: boolean }[] = [
+  ...social
+    .filter((s) => s.platform in known)
+    .map((s) => ({ icon: known[s.platform]!, label: s.label, href: s.url, external: true })),
+  ...(email
+    ? [{ icon: "mail" as const, label: "Email", href: `mailto:${email}`, external: false }]
+    : []),
+  ...(rss ? [{ icon: "rss" as const, label: "RSS", href: rss, external: false }] : []),
+]
+---
+
+<footer class="relative z-10 flex justify-center px-6 max-sm:px-2.5 pt-10 pb-8 max-sm:pt-6 max-sm:pb-[calc(6.25rem+env(safe-area-inset-bottom))]">
+  <div class="glass bg-glass shadow-island hidden items-center gap-3 rounded-full py-1.25 pr-2 pl-5 sm:inline-flex">
+    <span class="text-sub text-[0.8125rem]">
+      © {year} {owner}
+    </span>
+    <span class="flex gap-0.5">
+      {links.map((l) => (
+        <IconButton
+          icon={l.icon}
+          label={l.label}
+          href={l.href}
+          variant="ghost"
+          external={l.external}
+        />
+      ))}
+    </span>
+  </div>
+  <p class="text-sub m-0 text-xs sm:hidden">
+    © {year} {owner}
+  </p>
+</footer>

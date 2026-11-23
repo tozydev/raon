@@ -1,0 +1,55 @@
+---
+/** Links to the previous and next post. */
+import Icon from "../ui/Icon.astro"
+
+interface Link {
+  href: string
+  title: string
+}
+
+interface Props {
+  prev?: Link | null
+  next?: Link | null
+  prevLabel?: string
+  nextLabel?: string
+  class?: string
+}
+
+const {
+  prev,
+  next,
+  prevLabel = "Bài trước",
+  nextLabel = "Bài tiếp",
+  class: className,
+} = Astro.props
+const tile =
+  "glass bg-tile lift group text-ink flex min-h-21 flex-col justify-center gap-1 rounded-island px-5 py-4 no-underline"
+---
+
+{(prev || next) && (
+  <nav
+    aria-label="Bài viết khác"
+    class:list={["grid grid-cols-2 gap-3 max-sm:gap-2.5 max-sm:grid-cols-1", className]}
+  >
+    {prev ? (
+      <a href={prev.href} rel="prev" class={tile}>
+        <span class="t-meta flex items-center gap-1">
+          <Icon name="arrow-left" size={14} strokeWidth={2} />
+          {prevLabel}
+        </span>
+        <span class="t-card underline-offset-4 group-hover:underline">{prev.title}</span>
+      </a>
+    ) : (
+      <span />
+    )}
+    {next && (
+      <a href={next.href} rel="next" class:list={[tile, "text-right"]}>
+        <span class="t-meta flex items-center justify-end gap-1">
+          {nextLabel}
+          <Icon name="arrow-right" size={14} strokeWidth={2} />
+        </span>
+        <span class="t-card underline-offset-4 group-hover:underline">{next.title}</span>
+      </a>
+    )}
+  </nav>
+)}

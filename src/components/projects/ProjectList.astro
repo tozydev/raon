@@ -1,0 +1,31 @@
+---
+/** Compact list for projects without images. */
+import SectionLabel from "../ui/SectionLabel.astro"
+import ProjectRow from "./ProjectRow.astro"
+
+interface Props {
+  projects: {
+    href: string
+    name: string
+    description?: string
+    year?: string | number
+    sourceUrl?: string | null
+  }[]
+  label?: string
+  class?: string
+}
+
+const { projects, label = "Dự án khác", class: className } = Astro.props
+const id = "other-projects"
+---
+
+{projects.length > 0 && (
+  <section aria-labelledby={id} class:list={["glass bg-tile rounded-island p-2", className]}>
+    <SectionLabel as="h2" id={id} class="px-3 pt-2 pb-1">
+      {label}
+    </SectionLabel>
+    {projects.map((p) => (
+      <ProjectRow {...p} />
+    ))}
+  </section>
+)}

@@ -1,0 +1,32 @@
+---
+/** Glass link pill for use directly on the sky background. */
+import Icon from "./Icon.astro"
+import type { IconName } from "./icons"
+
+interface Props {
+  href: string
+  icon?: IconName
+  /** Accessible name for an icon-only pill; otherwise the slot provides the text. */
+  iconOnlyLabel?: string
+  external?: boolean
+  class?: string
+}
+
+const { href, icon, iconOnlyLabel, external = false, class: className } = Astro.props
+---
+
+<a
+  href={href}
+  aria-label={iconOnlyLabel}
+  title={iconOnlyLabel}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
+  class:list={[
+    "glass bg-glass lift text-ink inline-flex h-11 items-center gap-2 rounded-full text-sm font-semibold no-underline",
+    iconOnlyLabel ? "w-11 justify-center" : icon ? "pr-4.5 pl-3.5" : "px-4.5",
+    className,
+  ]}
+>
+  {icon && <Icon name={icon} />}
+  {!iconOnlyLabel && <slot />}
+</a>

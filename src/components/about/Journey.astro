@@ -1,0 +1,28 @@
+---
+/** Ordered list of milestones: period, title and a short description. */
+import SectionLabel from "../ui/SectionLabel.astro"
+
+interface Props {
+  stages: { period: string; title: string; text: string }[]
+  label?: string
+  class?: string
+}
+
+const { stages, label = "Hành trình", class: className } = Astro.props
+---
+
+<section class:list={["flex flex-col gap-4", className]}>
+  <SectionLabel as="h2">{label}</SectionLabel>
+  <ol class="m-0 grid list-none grid-cols-2 gap-7 p-0 max-sm:grid-cols-1 max-sm:gap-5">
+    {stages.map((s) => (
+      <li class="flex flex-col gap-1.5">
+        <span class="tnum text-accent-ink flex items-center gap-2 text-sm font-semibold">
+          <span aria-hidden="true" class="bg-accent size-2 rounded-full" />
+          {s.period}
+        </span>
+        <h3 class="text-ink mt-1 mb-0 text-[1.0625rem] font-semibold">{s.title}</h3>
+        <p class="text-body m-0 text-[0.9375rem] leading-[1.7]">{s.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>

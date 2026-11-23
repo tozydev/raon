@@ -2,6 +2,8 @@ export interface TocItem {
   depth: number
   text: string
   slug: string
+  /** Portable Text block key, to put the id on the right heading server-side. */
+  key?: string
 }
 
 export function slugify(text: string): string {
@@ -47,7 +49,7 @@ export function extractToc(content: unknown): TocItem[] {
     slugCounts.set(baseSlug, count + 1)
     const slug = count === 0 ? baseSlug : `${baseSlug}-${count}`
 
-    items.push({ depth, text, slug })
+    items.push({ depth, text, slug, key: typeof b._key === "string" ? b._key : undefined })
   }
 
   return items

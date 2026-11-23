@@ -1,0 +1,48 @@
+---
+/**
+ * Rounded glass container for one region of a page.
+ * Variants: glass (navigation, pills), tile (secondary), panel (lists), read (long-form text).
+ */
+import type { HTMLTag } from "astro/types"
+
+interface Props {
+  variant?: "glass" | "tile" | "panel" | "read"
+  /** Defaults to no shadow for tile, shadow for the other variants. */
+  shadow?: boolean | "lg"
+  as?: HTMLTag
+  /** Padding preset; use "none" for edge-to-edge media. */
+  pad?: "none" | "sm" | "md" | "lg"
+  class?: string
+  [key: string]: unknown
+}
+
+const {
+  variant = "tile",
+  shadow = variant !== "tile",
+  as: Tag = "div",
+  pad = "md",
+  class: className,
+  ...rest
+} = Astro.props
+
+const bg = { glass: "bg-glass", tile: "bg-tile", panel: "bg-panel", read: "bg-read" }[variant]
+const padding = {
+  none: "",
+  sm: "p-2.5",
+  md: "px-6 py-5.5 max-sm:p-4.5",
+  lg: "p-8 max-sm:p-5",
+}[pad]
+---
+
+<Tag
+  class:list={[
+    "glass rounded-island",
+    bg,
+    padding,
+    shadow === "lg" ? "shadow-island-lg" : shadow ? "shadow-island" : "",
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

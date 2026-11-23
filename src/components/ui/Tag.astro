@@ -1,0 +1,19 @@
+---
+/** Tag link for meta lines. */
+interface Props {
+  href: string
+  name: string
+  class?: string
+}
+const { href, name, class: className } = Astro.props
+---
+
+<a
+  href={href}
+  class:list={[
+    "text-sub relative z-[2] inline-flex min-h-7 items-center no-underline underline-offset-[3px] hover:underline",
+    className,
+  ]}
+>
+  #{name}
+</a>

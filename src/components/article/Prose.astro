@@ -1,0 +1,131 @@
+---
+/**
+ * Typography for long-form HTML: headings, links, lists, inline code, kbd, footnotes,
+ * blockquotes, figures and tables.
+ */
+import type { HTMLTag } from "astro/types"
+
+interface Props {
+  as?: HTMLTag
+  class?: string
+}
+const { as: Tag = "div", class: className } = Astro.props
+---
+
+<Tag class:list={["prose-v3 t-body max-w-[68ch] wrap-break-word", className]}>
+  <slot />
+</Tag>
+
+<style is:global>
+  @reference "../../styles/main.css";
+
+  .prose-v3 {
+    & > * {
+      @apply my-0;
+    }
+    & > * + * {
+      margin-top: 1.1em;
+    }
+
+    & :where(h2, h3, h4) {
+      @apply text-ink scroll-mt-6 font-bold;
+    }
+    & :where(h2) {
+      @apply t-h2 mt-8.5 max-sm:mt-7.5;
+    }
+    & :where(h3) {
+      @apply mt-7 text-xl leading-snug max-sm:text-lg;
+    }
+    & :where(h4) {
+      @apply mt-6 text-[1.0625rem];
+    }
+    & :where(h2, h3, h4) + * {
+      margin-top: 0.6em;
+    }
+
+    /* <a class="heading-anchor" aria-label="Link tới mục này">#</a> */
+    & .heading-anchor {
+      @apply ml-2 font-medium text-inherit no-underline opacity-0 transition-opacity;
+    }
+    & :where(h2, h3, h4):hover .heading-anchor,
+    & .heading-anchor:focus-visible {
+      @apply opacity-55;
+    }
+
+    & :where(a:not(.heading-anchor, .footnote-ref)) {
+      @apply text-ink font-semibold underline decoration-1 underline-offset-4 hover:decoration-2;
+    }
+    & :where(strong) {
+      @apply text-ink font-semibold;
+    }
+
+    & :where(ul) {
+      @apply list-disc pl-[1.4em];
+    }
+    & :where(ol) {
+      @apply list-decimal pl-[1.4em];
+    }
+    & :where(li + li) {
+      margin-top: 0.35em;
+    }
+    & :where(li)::marker {
+      @apply text-sub;
+    }
+
+    & :where(:not(pre) > code) {
+      @apply bg-chip text-ink rounded-md px-1.5 py-0.5 font-mono text-[0.86em];
+    }
+    & :where(kbd) {
+      @apply rounded-md border border-b-2 border-[rgb(127_127_127/0.35)] px-[0.45em] py-0.5 font-mono text-[0.82em];
+    }
+    & :where(sup a, .footnote-ref) {
+      @apply text-accent-ink px-0.5 text-[0.75em] font-semibold no-underline;
+    }
+
+    & :where(blockquote) {
+      @apply bg-chip text-ink mx-0 rounded-2xl px-5 py-4 leading-[1.7] italic;
+      & > * {
+        @apply m-0;
+      }
+    }
+
+    & :where(hr) {
+      @apply my-8 h-0 border-0;
+    }
+
+    & :where(figure) {
+      @apply mx-0;
+    }
+    & :where(figure img, > img, p > img) {
+      @apply block h-auto max-w-full rounded-2xl;
+    }
+    & :where(figcaption) {
+      @apply text-sub mt-2.5 text-center text-[0.8125rem] leading-normal;
+    }
+
+    /* Scrollable table wrapper: <div class="table-frame" tabindex="0" role="region" aria-label="…"> */
+    & :where(.table-frame) {
+      @apply overflow-x-auto rounded-[0.875rem];
+    }
+    & :where(table) {
+      @apply text-body w-full border-collapse text-[0.9375rem] leading-[1.55];
+    }
+    & :where(th, td) {
+      @apply px-4 py-2.75 text-left align-top;
+    }
+    & :where(th) {
+      @apply text-ink font-semibold;
+    }
+    & :where(tbody tr:nth-child(odd)) {
+      @apply bg-chip;
+    }
+    & :where(tbody td:first-child) {
+      @apply text-ink font-medium;
+    }
+
+    /* <pre> outside CodeBlock */
+    & :where(pre) {
+      @apply bg-code text-code-ink t-code mx-0 overflow-x-auto rounded-2xl px-5 pt-3.5 pb-4.5;
+    }
+  }
+</style>

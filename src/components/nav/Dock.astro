@@ -1,0 +1,58 @@
+---
+/** Bottom navigation below `sm`: up to four destinations. */
+import type { NavItem } from "../../utils/site-chrome"
+import { navCurrent } from "../../utils/site-chrome"
+import Icon from "../ui/Icon.astro"
+import type { IconName } from "../ui/icons"
+
+interface Props {
+  items: NavItem[]
+  label?: string
+  /** Render in normal flow instead of fixed to the viewport. */
+  static?: boolean
+  class?: string
+}
+
+const {
+  items,
+  label = "Điều hướng chính",
+  static: isStatic = false,
+  class: className,
+} = Astro.props
+
+function iconFor(url: string): IconName {
+  const path = new URL(url, Astro.url).pathname.replace(/\/$/, "") || "/"
+  if (path === "/") return "home"
+  if (/(posts|bai-viet)$/.test(path)) return "posts"
+  if (/(projects|du-an)$/.test(path)) return "projects"
+  if (/(about|gioi-thieu)$/.test(path)) return "about"
+  return "posts"
+}
+
+// Ensure Home is present; the primary menu may omit it because the navbar logo links home.
+const withHome = items.some((item) => iconFor(item.url) === "home")
+  ? items
+  : [{ label: "Trang chủ", url: "/" }, ...items]
+---
+
+<nav
+  aria-label={label}
+  class:list={[
+    "bg-dock shadow-island z-30 flex gap-0.5 rounded-island glass p-1.5",
+    isStatic
+      ? "relative"
+      : "fixed inset-x-2.5 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden",
+    className,
+  ]}
+>
+  {withHome.slice(0, 4).map((item) => (
+    <a
+      href={item.url}
+      aria-current={navCurrent(item.url, Astro.url)}
+      class="text-ink flex h-13 flex-1 flex-col items-center justify-center gap-0.75 rounded-2xl text-[0.6875rem] font-medium no-underline aria-[current]:bg-chip aria-[current]:font-semibold"
+    >
+      <Icon name={iconFor(item.url)} size={20} />
+      {item.label}
+    </a>
+  ))}
+</nav>

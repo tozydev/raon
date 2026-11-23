@@ -1,0 +1,23 @@
+---
+interface Props {
+  href?: string
+  /** "bare" inside the navbar; "pill" as a standalone glass pill. */
+  variant?: "bare" | "pill"
+  current?: boolean
+  label?: string
+}
+
+const { href = "/", variant = "bare", current = false, label = "tozydev" } = Astro.props
+---
+
+<a
+  href={href}
+  aria-current={current ? "page" : undefined}
+  class:list={[
+    "text-ink flex h-11 shrink-0 items-center rounded-full text-[0.9375rem] font-bold no-underline",
+    variant === "pill" ? "glass bg-glass px-4.5" : "px-4",
+  ]}
+>
+  {label}
+  <span class="text-accent">.</span>
+</a>

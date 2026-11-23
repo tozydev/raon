@@ -1,0 +1,29 @@
+---
+/** Description list of current activities with an update date. */
+import SectionLabel from "../ui/SectionLabel.astro"
+
+interface Props {
+  items: { term: string; detail: string }[]
+  /** Display date, e.g. "11/2026". */
+  updated?: string
+  label?: string
+  class?: string
+}
+
+const { items, updated, label = "Bây giờ", class: className } = Astro.props
+---
+
+<section class:list={["glass bg-tile rounded-island px-6 py-5.5", className]}>
+  <SectionLabel as="h2" class="mb-3.5 text-[0.8125rem]">
+    {label}
+  </SectionLabel>
+  <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2.5 text-[0.9375rem]">
+    {items.map((item) => (
+      <>
+        <dt class="text-sub">{item.term}</dt>
+        <dd class="text-ink m-0">{item.detail}</dd>
+      </>
+    ))}
+  </dl>
+  {updated && <p class="t-meta mt-3.5 mb-0 text-xs">Cập nhật {updated}</p>}
+</section>

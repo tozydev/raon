@@ -1,0 +1,31 @@
+---
+/** Preview frame. `sky` renders the theme's sky gradient so glass surfaces read as they do on a page. */
+interface Props {
+  surface?: "sky" | "plain"
+  class?: string
+}
+const { surface = "sky", class: className } = Astro.props
+---
+
+<div
+  class:list={[
+    "relative flex flex-wrap items-start gap-8 overflow-hidden rounded-2xl p-7 max-sm:p-4",
+    surface === "sky" ? "kit-sky scene--home" : "border border-line",
+    className,
+  ]}
+>
+  <slot />
+</div>
+
+<style>
+  .kit-sky {
+    background: linear-gradient(
+      to bottom,
+      var(--sc-sky1) 0%,
+      var(--sc-sky2) 45%,
+      var(--sc-sky3) 70%,
+      var(--sc-hill1) 70.1%,
+      var(--sc-hill2) 100%
+    );
+  }
+</style>

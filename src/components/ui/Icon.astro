@@ -1,0 +1,86 @@
+---
+/**
+ * Icon by name: reicon-astro (Outline) for UI icons, inline SVG for brand marks.
+ * Rendered with `aria-hidden`; the parent control provides the accessible name.
+ */
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRightSquare,
+  Bulb,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  DocumentText,
+  Feed,
+  Folder,
+  Gallery,
+  Home,
+  InfoCircle,
+  Moon,
+  Sms,
+  Sun,
+  User,
+  Warning,
+  X,
+} from "reicon-astro"
+import { brandPaths, type IconName } from "./icons"
+
+interface Props {
+  name: IconName
+  size?: number
+  /** Applies to brand icons only. */
+  strokeWidth?: number
+  class?: string
+}
+
+const { name, size = 18, strokeWidth = 1.8, class: className } = Astro.props
+
+const reicons = {
+  mail: Sms,
+  rss: Feed,
+  moon: Moon,
+  sun: Sun,
+  "arrow-right": ArrowRight,
+  "arrow-left": ArrowLeft,
+  external: ArrowUpRightSquare,
+  "chevron-left": ChevronLeft,
+  "chevron-right": ChevronRight,
+  "chevron-down": ChevronDown,
+  copy: Copy,
+  check: Check,
+  close: X,
+  image: Gallery,
+  info: InfoCircle,
+  warning: Warning,
+  tip: Bulb,
+  home: Home,
+  posts: DocumentText,
+  projects: Folder,
+  about: User,
+} satisfies Record<Exclude<IconName, keyof typeof brandPaths>, unknown>
+
+const Reicon = name in reicons ? reicons[name as keyof typeof reicons] : null
+const classes = ["shrink-0", className].filter(Boolean).join(" ")
+---
+
+{Reicon ? (
+  <Reicon size={size} class={classes} aria-hidden="true" focusable="false" />
+) : (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width={strokeWidth}
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    class={classes}
+    set:html={brandPaths[name as keyof typeof brandPaths]}
+  />
+)}

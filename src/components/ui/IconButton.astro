@@ -1,0 +1,54 @@
+---
+/** Round icon-only button or link. `label` sets aria-label and title. */
+import Icon from "./Icon.astro"
+import type { IconName } from "./icons"
+
+interface Props {
+  icon: IconName
+  label: string
+  href?: string
+  variant?: "chip" | "ghost" | "glass"
+  external?: boolean
+  size?: 44 | 38
+  class?: string
+  [key: string]: unknown
+}
+
+const {
+  icon,
+  label,
+  href,
+  variant = "chip",
+  external = false,
+  size = 44,
+  class: className,
+  ...rest
+} = Astro.props
+
+const classes = [
+  "text-ink inline-grid shrink-0 cursor-pointer place-items-center rounded-full transition-colors",
+  size === 44 ? "size-11" : "size-9.5",
+  variant === "chip" && "bg-chip hover:bg-hover",
+  variant === "ghost" && "hover:bg-hover",
+  variant === "glass" && "glass bg-glass lift",
+  className,
+]
+---
+
+{href ? (
+  <a
+    href={href}
+    aria-label={label}
+    title={label}
+    class:list={classes}
+    target={external ? "_blank" : undefined}
+    rel={external ? "noopener noreferrer" : undefined}
+    {...rest}
+  >
+    <Icon name={icon} />
+  </a>
+) : (
+  <button type="button" aria-label={label} title={label} class:list={classes} {...rest}>
+    <Icon name={icon} />
+  </button>
+)}

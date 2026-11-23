@@ -1,0 +1,67 @@
+---
+import type { Picture } from "../../utils/media"
+import Carousel from "../media/Carousel.astro"
+import Cover from "../media/Cover.astro"
+import ImageGrid from "../media/ImageGrid.astro"
+import KitDoc from "./KitDoc.astro"
+import KitPreview from "./KitPreview.astro"
+import KitSection from "./KitSection.astro"
+import KitSpecimen from "./KitSpecimen.astro"
+
+const pics = (n: number): Picture[] =>
+  Array.from({ length: n }, (_, i) => ({
+    alt: `Ảnh ${i + 1}`,
+    tone: ((i % 3) + 1) as 1 | 2 | 3,
+  }))
+---
+
+<KitSection id="media" title="Hình ảnh" description="Ô ảnh, lưới ảnh xem trước và trình xem ảnh.">
+  <KitDoc
+    id="cover"
+    name="Cover"
+    description="Một ô ảnh. Khi chưa có ảnh, hiển thị ô trống có nhãn trên nền cover (một trong ba sắc tùy chọn)."
+    source="components/media/Cover.astro"
+  >
+    <KitPreview surface="plain">
+      {([undefined, 1, 2, 3] as const).map((tone) => (
+        <KitSpecimen label={tone ? `tone ${tone}` : "mặc định"}>
+          <span class="block h-12.5 w-19 overflow-hidden rounded-[0.875rem]">
+            <Cover alt="Ảnh bìa" tone={tone} />
+          </span>
+        </KitSpecimen>
+      ))}
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="image-grid"
+    name="ImageGrid"
+    description="Xem trước nhiều ảnh trong một khung bo góc, các ô cách nhau 0.25rem. Từ ảnh thứ tư trở đi được gộp thành “+N”."
+    source="components/media/ImageGrid.astro"
+    notes={["Chiều cao đặt bằng class; mặc định h-55, dưới 40rem là h-42.5."]}
+  >
+    <KitPreview surface="plain">
+      {[1, 2, 3, 6].map((n) => (
+        <KitSpecimen label={`${n} ảnh`} class="w-40">
+          <ImageGrid images={pics(n)} class="h-27.5 w-full" />
+        </KitSpecimen>
+      ))}
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="carousel"
+    name="Carousel"
+    description="Trình xem nhiều ảnh: nút trước/sau, bộ đếm và hàng chấm để chọn ảnh. Bấm vào ảnh mở Lightbox ở đúng ảnh đang xem; hai bên giữ đồng bộ."
+    source="components/media/Carousel.astro"
+    notes={[
+      "Bàn phím: ← → khi khung ảnh đang focus; Esc đóng Lightbox.",
+      "Cảm ứng: vuốt ngang để chuyển ảnh.",
+      'Bộ đếm dùng aria-live="polite".',
+    ]}
+  >
+    <KitPreview>
+      <Carousel images={pics(4)} label="Ảnh chụp màn hình" class="w-120 max-w-full" />
+    </KitPreview>
+  </KitDoc>
+</KitSection>

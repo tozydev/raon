@@ -1,0 +1,22 @@
+---
+/** Top-level group on the UI kit page. */
+interface Props {
+  id: string
+  title: string
+  description?: string
+}
+const { id, title, description } = Astro.props
+---
+
+<section
+  aria-labelledby={id}
+  class="glass bg-read shadow-island flex scroll-mt-6 flex-col gap-12 rounded-island p-8 max-sm:gap-10 max-sm:p-5"
+>
+  <header class="flex flex-col gap-2">
+    <h2 id={id} class="t-h1 text-ink m-0 text-[2rem] max-sm:text-[1.75rem]">
+      {title}
+    </h2>
+    {description && <p class="t-lead m-0 max-w-160 text-base">{description}</p>}
+  </header>
+  <slot />
+</section>

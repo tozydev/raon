@@ -1,0 +1,105 @@
+---
+import type { Picture } from "../../utils/media"
+import Journey from "../about/Journey.astro"
+import NowCard from "../about/NowCard.astro"
+import ProjectCard from "../projects/ProjectCard.astro"
+import ProjectList from "../projects/ProjectList.astro"
+import KitDoc from "./KitDoc.astro"
+import KitPreview from "./KitPreview.astro"
+import KitSection from "./KitSection.astro"
+
+const pics = (n: number): Picture[] =>
+  Array.from({ length: n }, (_, i) => ({
+    alt: `Ảnh ${i + 1}`,
+    tone: ((i % 3) + 1) as 1 | 2 | 3,
+  }))
+---
+
+<KitSection
+  id="projects-about"
+  title="Dự án & Giới thiệu"
+  description="Thành phần riêng của trang Dự án và trang Giới thiệu."
+>
+  <KitDoc
+    id="project-card"
+    name="ProjectCard"
+    description="Thẻ dự án có ảnh. Toàn bộ thẻ dẫn tới trang chi tiết; mã nguồn và demo là nút icon riêng."
+    source="components/projects/ProjectCard.astro"
+    notes={["Nhãn của nút icon có tên dự án, ví dụ “Tên dự án · Mã nguồn trên GitHub”."]}
+  >
+    <KitPreview>
+      <ProjectCard
+        href="#project-card"
+        name="Tên dự án"
+        description="Mô tả dự án trong một câu."
+        year={2025}
+        tech="Kotlin · Compose"
+        images={pics(5)}
+        sourceUrl="https://github.com"
+        demoUrl="https://example.com"
+        headingLevel={4}
+        class="w-100 max-w-full"
+      />
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="project-list"
+    name="ProjectList"
+    description="Danh sách gọn cho dự án không có ảnh. Mỗi hàng là một liên kết, kèm năm và nút mã nguồn."
+    source="components/projects/ProjectList.astro"
+  >
+    <KitPreview>
+      <ProjectList
+        class="w-130 max-w-full"
+        projects={[
+          {
+            href: "#project-list",
+            name: "Tên dự án",
+            description: "Mô tả một câu",
+            year: 2026,
+            sourceUrl: "https://github.com",
+          },
+          { href: "#project-list", name: "Tên dự án", description: "Mô tả một câu", year: 2023 },
+        ]}
+      />
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="now-card"
+    name="NowCard"
+    description="Danh sách mô tả (dl) về công việc hiện tại, kèm thời điểm cập nhật."
+    source="components/about/NowCard.astro"
+  >
+    <KitPreview>
+      <NowCard
+        class="w-80 max-w-full"
+        updated="11/2026"
+        items={[
+          { term: "Đang làm", detail: "Tên dự án" },
+          { term: "Đang học", detail: "Chủ đề" },
+          { term: "Đang đọc", detail: "Tên sách" },
+        ]}
+      />
+    </KitPreview>
+  </KitDoc>
+
+  <KitDoc
+    id="journey"
+    name="Journey"
+    description="Các mốc thời gian: năm, tiêu đề và đoạn mô tả ngắn. Danh sách có thứ tự (ol), không dùng đường nối."
+    source="components/about/Journey.astro"
+  >
+    <KitPreview>
+      <div class="glass bg-read w-140 max-w-full rounded-island p-6">
+        <Journey
+          stages={[
+            { period: "2016", title: "Tiêu đề mốc", text: "Mô tả ngắn về giai đoạn này." },
+            { period: "2024 — nay", title: "Tiêu đề mốc", text: "Mô tả ngắn về giai đoạn này." },
+          ]}
+        />
+      </div>
+    </KitPreview>
+  </KitDoc>
+</KitSection>

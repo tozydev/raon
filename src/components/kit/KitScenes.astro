@@ -1,0 +1,67 @@
+---
+import Scene, { type SceneName } from "../scene/Scene.astro"
+import KitDoc from "./KitDoc.astro"
+import KitSection from "./KitSection.astro"
+import KitSpecimen from "./KitSpecimen.astro"
+
+const scenes: [SceneName, string][] = [
+  ["home", "Trang chủ"],
+  ["lake", "Bài viết"],
+  ["windmill", "Dự án"],
+  ["tree", "Giới thiệu"],
+]
+---
+
+<KitSection
+  id="scenes"
+  title="Cảnh nền"
+  description="Mỗi trang dùng một cảnh nền; màu cảnh đổi theo theme thông qua biến --sc-*."
+>
+  <KitDoc
+    id="scene"
+    name="Scene"
+    description="Lớp nền của trang, ẩn với trình đọc màn hình. Truyền ảnh qua slot mặc định để thay hình vector."
+    source="components/scene/Scene.astro"
+    notes={[
+      'position="fixed" cho trang cuộn, "absolute" cho trang vừa một màn hình.',
+      "Dưới 40rem, ảnh được cắt theo chiều cao màn hình và căn theo vật thể chính của cảnh.",
+    ]}
+  >
+    <div class="grid gap-3 md:grid-cols-2">
+      {scenes.map(([name, page]) => (
+        <KitSpecimen label={`${name} · ${page}`} class="w-full">
+          <div class="relative aspect-16/10 w-full overflow-hidden rounded-2xl">
+            <Scene name={name} position="absolute" />
+          </div>
+        </KitSpecimen>
+      ))}
+    </div>
+    <div class="flex flex-wrap gap-3">
+      {scenes.map(([name]) => (
+        <KitSpecimen label={`${name} · mobile`}>
+          <div class="relative h-75 w-35.5 overflow-hidden rounded-2xl">
+            <Scene name={name} position="absolute" class="kit-mobile-crop" />
+          </div>
+        </KitSpecimen>
+      ))}
+    </div>
+  </KitDoc>
+</KitSection>
+
+<style is:global>
+  /* Apply the mobile crop inside the small preview frames regardless of viewport width. */
+  .kit-mobile-crop {
+    container-type: size;
+  }
+  .kit-mobile-crop > .scene-art {
+    inset: auto !important;
+    top: calc(var(--m-y) * -100cqh / var(--m-h)) !important;
+    height: calc(900 * 100cqh / var(--m-h)) !important;
+    width: calc(1440 * 100cqh / var(--m-h)) !important;
+    left: clamp(
+      calc(100cqw - 1440 * 100cqh / var(--m-h)),
+      calc(50cqw - var(--m-cx) * 100cqh / var(--m-h)),
+      0px
+    ) !important;
+  }
+</style>

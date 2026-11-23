@@ -1,0 +1,158 @@
+---
+/** Vector scene "tree". Colors come from the --sc-* variables in styles/scenes.css. */
+---
+
+<svg
+  class="scene-art"
+  viewBox="0 0 1440 900"
+  preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id="tree-skyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: var(--sc-sky1)"></stop>
+      <stop offset="0.5" style="stop-color: var(--sc-sky2)"></stop>
+      <stop offset="0.7" style="stop-color: var(--sc-sky3)"></stop>
+    </linearGradient>
+    <radialGradient id="tree-sunG">
+      <stop offset="0" stop-color="#FFF6D8" stop-opacity="0.95"></stop>
+      <stop offset="0.35" stop-color="#FFF1C4" stop-opacity="0.4"></stop>
+      <stop offset="1" stop-color="#FFF1C4" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="tree-moonG">
+      <stop offset="0" stop-color="#F4EED8" stop-opacity="0.45"></stop>
+      <stop offset="1" stop-color="#F4EED8" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id="tree-mistG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-opacity="0" style="stop-color: var(--sc-mist)"></stop>
+      <stop offset="0.5" style="stop-color: var(--sc-mist); stop-opacity: var(--sc-mistOp)"></stop>
+      <stop offset="1" stop-opacity="0" style="stop-color: var(--sc-mist)"></stop>
+    </linearGradient>
+    <g id="tree-cl">
+      <ellipse cx="80" cy="38" rx="170" ry="30" style="fill: var(--sc-cloud)"></ellipse>
+      <circle cx="0" cy="10" r="48" style="fill: var(--sc-cloud)"></circle>
+      <circle cx="62" cy="-28" r="70" style="fill: var(--sc-cloud)"></circle>
+      <circle cx="140" cy="-6" r="56" style="fill: var(--sc-cloud)"></circle>
+      <circle cx="200" cy="20" r="40" style="fill: var(--sc-cloud)"></circle>
+      <circle cx="-60" cy="30" r="32" style="fill: var(--sc-cloud)"></circle>
+      <ellipse cx="70" cy="54" rx="160" ry="15" style="fill: var(--sc-cloudShade)"></ellipse>
+    </g>
+  </defs>
+  <rect width="1440" height="900" fill="url(#tree-skyG)"></rect>
+  <g fill="#FFFFFF" style="opacity: var(--sc-moonOp)">
+    <circle cx="420" cy="30" r="1.4"></circle>
+    <circle cx="580" cy="70" r="1.6"></circle>
+    <circle cx="740" cy="40" r="1.3"></circle>
+    <circle cx="900" cy="80" r="1.1"></circle>
+    <circle cx="980" cy="30" r="1.6"></circle>
+    <circle cx="1220" cy="40" r="1.5"></circle>
+    <circle cx="1300" cy="140" r="1.1"></circle>
+    <circle cx="1380" cy="60" r="1.7"></circle>
+    <circle cx="660" cy="190" r="1.2"></circle>
+    <circle cx="820" cy="220" r="1.1"></circle>
+    <circle cx="1040" cy="150" r="1.3"></circle>
+    <circle cx="500" cy="160" r="1"></circle>
+  </g>
+  <g style="opacity: var(--sc-sunOp)">
+    <circle cx="1150" cy="250" r="230" fill="url(#tree-sunG)"></circle>
+    <circle cx="1150" cy="250" r="42" fill="#FFF9E6"></circle>
+  </g>
+  <g style="opacity: var(--sc-moonOp)">
+    <circle cx="1150" cy="190" r="150" fill="url(#tree-moonG)"></circle>
+    <circle cx="1150" cy="190" r="28" fill="#F4EED8"></circle>
+    <circle cx="1141" cy="183" r="6" fill="#E4DCC2"></circle>
+  </g>
+  <g class="scene-drift" style="opacity: var(--sc-cloudOp)">
+    <use href="#tree-cl" transform="translate(560 200) scale(0.7)"></use>
+    <use href="#tree-cl" transform="translate(980 330) scale(0.42)"></use>
+    <use href="#tree-cl" transform="translate(1300 160) scale(0.5)"></use>
+  </g>
+  <path
+    d="M0 600 L0 520 L80 480 L150 500 L240 430 L300 455 L380 360 L440 410 L520 470 L620 500 L720 470 L820 420 L900 380 L960 410 L1040 450 L1130 430 L1220 470 L1320 440 L1440 480 L1440 600 Z"
+    style="fill: var(--sc-mtnFar)"
+  ></path>
+  <path
+    d="M900 380 L878 404 L893 400 L905 410 L916 398 L926 403 Z"
+    style="fill: var(--sc-snow)"
+  ></path>
+  <path
+    d="M0 600 C120 540 220 530 320 555 C420 580 500 520 620 535 C740 550 820 585 940 560 C1060 535 1160 520 1280 545 C1360 560 1410 555 1440 550 L1440 660 L0 660 Z"
+    style="fill: var(--sc-mtnMid)"
+  ></path>
+  <rect x="0" y="500" width="1440" height="170" fill="url(#tree-mistG)"></rect>
+  <path
+    d="M0 650 C180 600 360 610 520 630 C700 655 860 600 1040 610 C1200 620 1320 640 1440 625 L1440 900 L0 900 Z"
+    style="fill: var(--sc-hill1)"
+  ></path>
+  <path
+    d="M500 720 C700 670 900 680 1060 690 C1200 698 1320 680 1440 670 L1440 900 L500 900 Z"
+    style="fill: var(--sc-hill2)"
+  ></path>
+  <g transform="translate(1250 640) scale(0.55)">
+    <rect x="0" y="0" width="84" height="50" style="fill: var(--sc-wall)"></rect>
+    <path d="M-12 4 L42 -34 L96 4 Z" style="fill: var(--sc-roof)"></path>
+    <rect x="14" y="14" width="18" height="16" rx="2" style="fill: var(--sc-win)"></rect>
+  </g>
+  <path
+    d="M600 900 C760 820 980 800 1200 810 C1320 815 1400 820 1440 830 L1440 900 Z"
+    style="fill: var(--sc-hill3)"
+  ></path>
+  <path
+    d="M0 900 L0 600 C120 570 260 580 380 630 C500 680 600 770 680 900 Z"
+    style="fill: var(--sc-hillBig)"
+  ></path>
+  <path
+    d="M196 604 C200 540 192 500 180 470 L214 470 C214 510 222 550 232 604 Z"
+    style="fill: var(--sc-trunk)"
+  ></path>
+  <path
+    d="M214 490 C240 486 262 482 290 484"
+    fill="none"
+    stroke-width="8"
+    stroke-linecap="round"
+    style="stroke: var(--sc-trunk)"
+  ></path>
+  <g class="scene-sway">
+    <path
+      d="M272 492 L272 566 M300 490 L300 566"
+      stroke-width="2"
+      fill="none"
+      style="stroke: var(--sc-rope)"
+    ></path>
+    <rect x="264" y="564" width="44" height="7" rx="2" style="fill: var(--sc-wood)"></rect>
+  </g>
+  <circle cx="210" cy="420" r="92" style="fill: var(--sc-tree)"></circle>
+  <circle cx="120" cy="452" r="62" style="fill: var(--sc-tree)"></circle>
+  <circle cx="300" cy="436" r="66" style="fill: var(--sc-tree)"></circle>
+  <circle cx="160" cy="360" r="62" style="fill: var(--sc-tree)"></circle>
+  <circle cx="268" cy="364" r="64" style="fill: var(--sc-tree)"></circle>
+  <circle cx="214" cy="318" r="52" style="fill: var(--sc-tree)"></circle>
+  <circle cx="182" cy="350" r="34" style="fill: var(--sc-treeLight)"></circle>
+  <circle cx="252" cy="338" r="28" style="fill: var(--sc-treeLight)"></circle>
+  <circle cx="120" cy="430" r="22" style="fill: var(--sc-treeLight)"></circle>
+  <g style="fill: var(--sc-f2)">
+    <ellipse cx="360" cy="560" rx="4" ry="2.5"></ellipse>
+    <ellipse cx="410" cy="610" rx="4" ry="2.5"></ellipse>
+    <ellipse cx="330" cy="640" rx="4" ry="2.5"></ellipse>
+    <ellipse cx="80" cy="620" rx="4" ry="2.5"></ellipse>
+    <ellipse cx="450" cy="700" rx="4" ry="2.5"></ellipse>
+  </g>
+  <g style="fill: var(--sc-f1)">
+    <circle cx="80" cy="760" r="4"></circle>
+    <circle cx="200" cy="820" r="5"></circle>
+    <circle cx="320" cy="780" r="4"></circle>
+    <circle cx="420" cy="860" r="4"></circle>
+    <circle cx="900" cy="860" r="4"></circle>
+    <circle cx="1160" cy="870" r="5"></circle>
+    <circle cx="1360" cy="860" r="4"></circle>
+  </g>
+  <g fill="#FFE9A0" style="opacity: var(--sc-moonOp)">
+    <circle cx="380" cy="560" r="8" opacity="0.25"></circle>
+    <circle cx="380" cy="560" r="2.2"></circle>
+    <circle cx="60" cy="560" r="8" opacity="0.25"></circle>
+    <circle cx="60" cy="560" r="2.2"></circle>
+    <circle cx="460" cy="640" r="8" opacity="0.25"></circle>
+    <circle cx="460" cy="640" r="2.2"></circle>
+  </g>
+</svg>

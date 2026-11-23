@@ -1,0 +1,30 @@
+---
+/** Documentation block for one component or foundation: name, summary, source path, previews, usage notes. */
+interface Props {
+  id: string
+  name: string
+  description: string
+  /** Path relative to src/, shown as the import source. */
+  source?: string
+  notes?: string[]
+}
+const { id, name, description, source, notes = [] } = Astro.props
+---
+
+<article aria-labelledby={id} class="flex min-w-0 scroll-mt-6 flex-col gap-5">
+  <header class="flex flex-col gap-1.5">
+    <h3 id={id} class="text-ink m-0 text-xl font-semibold">
+      {name}
+    </h3>
+    <p class="text-body m-0 max-w-160 text-[0.9375rem] leading-relaxed">{description}</p>
+    {source && <code class="text-sub font-mono text-xs">src/{source}</code>}
+  </header>
+  <slot />
+  {notes.length > 0 && (
+    <ul class="text-body m-0 flex max-w-160 list-disc flex-col gap-1 pl-5 text-sm leading-relaxed marker:text-sub">
+      {notes.map((n) => (
+        <li>{n}</li>
+      ))}
+    </ul>
+  )}
+</article>

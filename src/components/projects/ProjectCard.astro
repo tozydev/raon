@@ -1,0 +1,66 @@
+---
+/**
+ * Project card with an image preview. The title link covers the card; source and demo are separate icon buttons.
+ */
+import type { Picture } from "../../utils/media"
+import ImageGrid from "../media/ImageGrid.astro"
+import IconButton from "../ui/IconButton.astro"
+
+interface Props {
+  href: string
+  name: string
+  description: string
+  year?: string | number
+  tech?: string
+  images?: Picture[]
+  sourceUrl?: string | null
+  demoUrl?: string | null
+  headingLevel?: 2 | 3 | 4
+  class?: string
+}
+
+const {
+  href,
+  name,
+  description,
+  year,
+  tech,
+  images = [],
+  sourceUrl,
+  demoUrl,
+  headingLevel = 3,
+  class: className,
+} = Astro.props
+const Heading = `h${headingLevel}` as "h2" | "h3" | "h4"
+const meta = [year, tech].filter(Boolean).join(" · ")
+---
+
+<article class:list={["glass bg-tile lift relative rounded-island p-2.5", className]}>
+  {images.length > 0 && <ImageGrid images={images} />}
+  <div class="flex items-end gap-3 pt-3.5 pr-1 pb-1 pl-2.5">
+    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+      <Heading class="text-ink m-0 text-[1.1875rem] leading-snug font-semibold max-sm:text-[1.0625rem]">
+        <a href={href} class="stretched-link no-underline">
+          {name}
+        </a>
+      </Heading>
+      <p class="text-body m-0 text-[0.9375rem] leading-relaxed">{description}</p>
+      {meta && <p class="t-meta tnum m-0">{meta}</p>}
+    </div>
+    {(sourceUrl || demoUrl) && (
+      <div class="relative z-[2] flex gap-1">
+        {sourceUrl && (
+          <IconButton
+            icon="github"
+            label={`${name} · Mã nguồn trên GitHub`}
+            href={sourceUrl}
+            external
+          />
+        )}
+        {demoUrl && (
+          <IconButton icon="external" label={`${name} · Xem bản demo`} href={demoUrl} external />
+        )}
+      </div>
+    )}
+  </div>
+</article>

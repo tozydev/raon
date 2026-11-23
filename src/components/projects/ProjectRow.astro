@@ -1,0 +1,39 @@
+---
+/** One row of ProjectList: name and description link, year, optional source button. */
+import IconButton from "../ui/IconButton.astro"
+
+interface Props {
+  href: string
+  name: string
+  description?: string
+  year?: string | number
+  sourceUrl?: string | null
+}
+
+const { href, name, description, year, sourceUrl } = Astro.props
+---
+
+<div class="group relative flex min-h-13 items-center gap-3 rounded-2xl py-1 pr-1.5 pl-3 transition-colors hover:bg-hover">
+  <span class="min-w-0 flex-1">
+    <a
+      href={href}
+      class="stretched-link text-ink text-base font-semibold no-underline underline-offset-4 group-hover:underline"
+    >
+      {name}
+    </a>
+    {description && <span class="text-sub text-sm"> — {description}</span>}
+  </span>
+  {year && <span class="tnum text-sub shrink-0 text-[0.8125rem]">{year}</span>}
+  {sourceUrl ? (
+    <IconButton
+      icon="github"
+      label={`${name} · Mã nguồn trên GitHub`}
+      href={sourceUrl}
+      variant="ghost"
+      external
+      class="relative z-[2]"
+    />
+  ) : (
+    <span class="w-11" aria-hidden="true" />
+  )}
+</div>
