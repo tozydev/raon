@@ -13,22 +13,22 @@
     "fmt:check": "prettier . --check"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/ts-content-mapper": "^0.2.0",
-    "@cloudflare/workers-types": "^5.20261109.1",
-    "@emdash-cms/cloudflare": "^1.4.0",
-    "@tailwindcss/typography": "^0.5.20",
-    "@tailwindcss/vite": "^4.3.5",
+    "@astrojs/rss": "4.0.19",
+    "@astrojs/ts-content-mapper": "0.2.0",
+    "@cloudflare/workers-types": "^5.20261123.1",
+    "@emdash-cms/cloudflare": "1.6.0",
+    "@tailwindcss/typography": "0.5.20",
+    "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.13",
-    "emdash": "^1.4.0",
-    "prettier": "^3.9.10",
-    "prettier-plugin-astro": "^1.1.2",
-    "prettier-plugin-tailwindcss": "^0.8.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "reicon-astro": "^1.0.1",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
-    "wrangler": "^4.158.0"
+    "emdash": "1.6.0",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "reicon-astro": "1.0.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "wrangler": "4.166.0"
   }
 }
