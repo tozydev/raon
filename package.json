@@ -29,6 +29,6 @@
     "reicon-astro": "1.0.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
-    "wrangler": "4.166.0"
+    "wrangler": "4.170.0"
   }
 }
