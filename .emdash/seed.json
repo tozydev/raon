@@ -117,11 +117,17 @@
 					"type": "text"
 				},
 				{
-					"slug": "featured_image",
-					"label": "Featured Image",
-					"type": "image",
-					"options": {
-						"darkVariant": true
+					"slug": "gallery",
+					"label": "Gallery",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "image",
+								"type": "image",
+								"label": "Image"
+							}
+						]
 					}
 				},
 				{
@@ -153,20 +159,6 @@
 						"relation": "posts_projects",
 						"relationSide": "child",
 						"targetCollection": "posts"
-					}
-				},
-				{
-					"slug": "gallery",
-					"label": "Gallery",
-					"type": "repeater",
-					"validation": {
-						"subFields": [
-							{
-								"slug": "image",
-								"type": "image",
-								"label": "Image"
-							}
-						]
 					}
 				}
 			]
@@ -213,11 +205,6 @@
 			"name": "primary",
 			"label": "Primary",
 			"items": [
-				{
-					"type": "custom",
-					"label": "Trang chủ",
-					"url": "/"
-				},
 				{
 					"type": "custom",
 					"label": "Bài viết",
