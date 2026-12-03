@@ -5,52 +5,52 @@ Sandboxed plugin routes are mounted at `/_emdash/api/plugins/<slug>/<route-name>
 ## Define a route
 
 ```typescript title="src/plugin.ts"
-import type { SandboxedPlugin } from "emdash/plugin"
-import { z } from "zod"
+import type { SandboxedPlugin } from "emdash/plugin";
+import { z } from "zod";
 
 const submissionInput = z.object({
-  formId: z.string().min(1),
-  limit: z.coerce.number().int().min(1).max(100).default(50),
-})
+	formId: z.string().min(1),
+	limit: z.coerce.number().int().min(1).max(100).default(50),
+});
 
 const plugin: SandboxedPlugin = {
-  routes: {
-    submissions: {
-      permission: "content:read",
-      handler: async (routeCtx, ctx) => {
-        const parsed = submissionInput.safeParse(routeCtx.input)
-        if (!parsed.success) return { ok: false, error: "INVALID_INPUT" }
+	routes: {
+		submissions: {
+			permission: "content:read",
+			handler: async (routeCtx, ctx) => {
+				const parsed = submissionInput.safeParse(routeCtx.input);
+				if (!parsed.success) return { ok: false, error: "INVALID_INPUT" };
 
-        const result = await ctx.storage.submissions.query({
-          where: { formId: parsed.data.formId },
-          limit: parsed.data.limit,
-        })
-        return { ok: true, ...result }
-      },
-    },
-  },
-}
+				const result = await ctx.storage.submissions.query({
+					where: { formId: parsed.data.formId },
+					limit: parsed.data.limit,
+				});
+				return { ok: true, ...result };
+			},
+		},
+	},
+};
 
-export default plugin
+export default plugin;
 ```
 
 The handler receives two arguments:
 
 ```typescript
 interface SandboxedRouteContext {
-  input: unknown
-  request: {
-    url: string
-    method: string
-    headers: Record<string, string>
-  }
-  requestMeta?: {
-    ip: string | null
-    userAgent: string | null
-    referer: string | null
-    geo: { country: string | null; region: string | null; city: string | null } | null
-  }
-  user?: UserInfo
+	input: unknown;
+	request: {
+		url: string;
+		method: string;
+		headers: Record<string, string>;
+	};
+	requestMeta?: {
+		ip: string | null;
+		userAgent: string | null;
+		referer: string | null;
+		geo: { country: string | null; region: string | null; city: string | null } | null;
+	};
+	user?: UserInfo;
 }
 ```
 
@@ -92,11 +92,11 @@ The host resolves these checks before invoking the plugin. `routeCtx.user` then 
 
 ```typescript
 interface UserInfo {
-  id: string
-  email: string
-  name: string | null
-  role: number
-  createdAt: string
+	id: string;
+	email: string;
+	name: string | null;
+	role: number;
+	createdAt: string;
 }
 ```
 
@@ -134,6 +134,10 @@ The response header allowlist is `Accept-Ranges`, `Content-Disposition`, `Conten
 `Content-Language`, `Content-Range`, `Content-Type`, `ETag`, `Last-Modified`, `Location`, and
 `Retry-After`. The host removes other plugin-supplied headers, adds security headers, and applies the
 route-owned cache policy.
+
+A raw redirect cannot make the browser repeat a request other than `GET` or `HEAD`: the host answers
+`500` for `307` or `308` on such a request, and for `301` or `302` on a request other than `POST`.
+Redirect after a write with `303`.
 
 Raw routes cannot return active same-origin types, including HTML, JavaScript or ECMAScript, XHTML,
 SVG, XML, CSS, WebAssembly, `multipart/related`, and `multipart/x-mixed-replace`. A raw route also
@@ -194,39 +198,39 @@ Request and response bodies are each limited to 8 MiB of decoded bytes. The brid
 MCP exposure is explicit. The following tool calls the private route as `<pluginId>__createEvent`:
 
 ```typescript title="src/plugin.ts"
-import type { SandboxedPlugin } from "emdash/plugin"
-import { z } from "zod"
+import type { SandboxedPlugin } from "emdash/plugin";
+import { z } from "zod";
 
 const createEventInput = z.object({
-  title: z.string().min(1),
-  startsAt: z.string().datetime(),
-})
+	title: z.string().min(1),
+	startsAt: z.string().datetime(),
+});
 
 const plugin: SandboxedPlugin = {
-  routes: {
-    "events/create": {
-      permission: "content:create",
-      handler: async (routeCtx) => {
-        const parsed = createEventInput.safeParse(routeCtx.input)
-        if (!parsed.success) return { ok: false, error: "INVALID_EVENT" }
-        return { ok: true, id: crypto.randomUUID() }
-      },
-    },
-  },
-  mcp: {
-    tools: {
-      createEvent: {
-        description: "Create a calendar event requested by the user.",
-        route: "events/create",
-        input: createEventInput,
-        output: z.object({ ok: z.boolean(), id: z.string().optional() }),
-        destructive: false,
-      },
-    },
-  },
-}
+	routes: {
+		"events/create": {
+			permission: "content:create",
+			handler: async (routeCtx) => {
+				const parsed = createEventInput.safeParse(routeCtx.input);
+				if (!parsed.success) return { ok: false, error: "INVALID_EVENT" };
+				return { ok: true, id: crypto.randomUUID() };
+			},
+		},
+	},
+	mcp: {
+		tools: {
+			createEvent: {
+				description: "Create a calendar event requested by the user.",
+				route: "events/create",
+				input: createEventInput,
+				output: z.object({ ok: z.boolean(), id: z.string().optional() }),
+				destructive: false,
+			},
+		},
+	},
+};
 
-export default plugin
+export default plugin;
 ```
 
 An MCP tool must:

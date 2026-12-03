@@ -8,81 +8,83 @@ Declare navigation and widget cards in `emdash-plugin.jsonc`:
 
 ```jsonc title="emdash-plugin.jsonc"
 {
-  "admin": {
-    "pages": [
-      { "path": "/settings", "label": "Settings", "icon": "settings" },
-      { "path": "/reports", "label": "Reports", "icon": "chart" },
-    ],
-    "widgets": [{ "id": "status", "title": "Plugin status", "size": "half" }],
-  },
+	"admin": {
+		"pages": [
+			{ "path": "/settings", "label": "Settings", "icon": "settings" },
+			{ "path": "/reports", "label": "Reports", "icon": "chart" },
+		],
+		"widgets": [{ "id": "status", "title": "Plugin status", "size": "half" }],
+	},
 }
 ```
 
 Pages mount at `/_emdash/admin/plugins/<plugin-id>/<path>`. Widget sizes are `full`, `half`, and `third`.
 
+Set `group` on a page to place it in a collapsible sidebar folder. A group matching the group of a collection shown in the sidebar puts the page in that folder next to the collections it manages; pages with any other group, from any plugin, share one folder with that label in the Plugins section.
+
 Any sandboxed plugin that declares a page or widget must define an `admin` route. The admin sends a `page_load`, `block_action`, or `form_submit` interaction as `routeCtx.input`:
 
 ```typescript title="src/plugin.ts"
-import type { SandboxedPlugin } from "emdash/plugin"
-import type { BlockResponse } from "@emdash-cms/blocks"
-import { z } from "zod"
+import type { SandboxedPlugin } from "emdash/plugin";
+import type { BlockResponse } from "@emdash-cms/blocks";
+import { z } from "zod";
 
 const interactionSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("page_load"), page: z.string() }),
-  z.object({
-    type: z.literal("block_action"),
-    action_id: z.string(),
-    block_id: z.string().optional(),
-    value: z.unknown().optional(),
-  }),
-  z.object({
-    type: z.literal("form_submit"),
-    action_id: z.string(),
-    block_id: z.string().optional(),
-    values: z.object({ enabled: z.boolean() }),
-  }),
-])
+	z.object({ type: z.literal("page_load"), page: z.string() }),
+	z.object({
+		type: z.literal("block_action"),
+		action_id: z.string(),
+		block_id: z.string().optional(),
+		value: z.unknown().optional(),
+	}),
+	z.object({
+		type: z.literal("form_submit"),
+		action_id: z.string(),
+		block_id: z.string().optional(),
+		values: z.object({ enabled: z.boolean() }),
+	}),
+]);
 
 function settingsForm(enabled: boolean): BlockResponse {
-  return {
-    blocks: [
-      { type: "header", text: "Settings" },
-      {
-        type: "form",
-        block_id: "settings",
-        fields: [
-          { type: "toggle", action_id: "enabled", label: "Enabled", initial_value: enabled },
-        ],
-        submit: { action_id: "save", label: "Save" },
-      },
-    ],
-  }
+	return {
+		blocks: [
+			{ type: "header", text: "Settings" },
+			{
+				type: "form",
+				block_id: "settings",
+				fields: [
+					{ type: "toggle", action_id: "enabled", label: "Enabled", initial_value: enabled },
+				],
+				submit: { action_id: "save", label: "Save" },
+			},
+		],
+	};
 }
 
 const plugin: SandboxedPlugin = {
-  routes: {
-    admin: {
-      permission: "plugins:manage",
-      handler: async (routeCtx, ctx) => {
-        const parsed = interactionSchema.safeParse(routeCtx.input)
-        if (!parsed.success) return { blocks: [] }
-        const interaction = parsed.data
-        if (interaction.type === "form_submit" && interaction.action_id === "save") {
-          await ctx.settings.set("enabled", interaction.values.enabled === true)
-          return {
-            ...settingsForm(interaction.values.enabled === true),
-            toast: { type: "success", message: "Settings saved" },
-          }
-        }
+	routes: {
+		admin: {
+			permission: "plugins:manage",
+			handler: async (routeCtx, ctx) => {
+				const parsed = interactionSchema.safeParse(routeCtx.input);
+				if (!parsed.success) return { blocks: [] };
+				const interaction = parsed.data;
+				if (interaction.type === "form_submit" && interaction.action_id === "save") {
+					await ctx.settings.set("enabled", interaction.values.enabled === true);
+					return {
+						...settingsForm(interaction.values.enabled === true),
+						toast: { type: "success", message: "Settings saved" },
+					};
+				}
 
-        const enabled = (await ctx.settings.get<boolean>("enabled")) ?? false
-        return settingsForm(enabled)
-      },
-    },
-  },
-}
+				const enabled = (await ctx.settings.get<boolean>("enabled")) ?? false;
+				return settingsForm(enabled);
+			},
+		},
+	},
+};
 
-export default plugin
+export default plugin;
 ```
 
 Validate interactions before production side effects; `routeCtx.input` is `unknown`. Read [Block Kit](./block-kit.md) for exact interaction, block, and element shapes.
@@ -97,35 +99,35 @@ Declare saved-entry panels and actions in `emdash-plugin.jsonc`:
 
 ```jsonc title="emdash-plugin.jsonc"
 {
-  "admin": {
-    "editorPanels": [
-      {
-        "id": "health",
-        "title": "Content health",
-        "route": "editor/health",
-        "collections": ["posts"],
-        "draft": {
-          "read": { "translatable": true },
-          "patch": { "fields": ["title", "excerpt"] },
-        },
-      },
-    ],
-    "editorActions": [
-      {
-        "id": "repair",
-        "label": "Repair metadata",
-        "route": "editor/repair",
-        "placement": "overflow",
-        "style": "danger",
-        "confirm": {
-          "title": "Repair?",
-          "text": "This changes the saved entry.",
-          "confirm": "Repair",
-          "deny": "Cancel",
-        },
-      },
-    ],
-  },
+	"admin": {
+		"editorPanels": [
+			{
+				"id": "health",
+				"title": "Content health",
+				"route": "editor/health",
+				"collections": ["posts"],
+				"draft": {
+					"read": { "translatable": true },
+					"patch": { "fields": ["title", "excerpt"] },
+				},
+			},
+		],
+		"editorActions": [
+			{
+				"id": "repair",
+				"label": "Repair metadata",
+				"route": "editor/repair",
+				"placement": "overflow",
+				"style": "danger",
+				"confirm": {
+					"title": "Repair?",
+					"text": "This changes the saved entry.",
+					"confirm": "Repair",
+					"deny": "Cancel",
+				},
+			},
+		],
+	},
 }
 ```
 
@@ -143,19 +145,19 @@ Core and the admin contain a declarative field-widget path. Declare the widget i
 
 ```jsonc title="emdash-plugin.jsonc"
 {
-  "admin": {
-    "fieldWidgets": [
-      {
-        "name": "event-picker",
-        "label": "Event",
-        "fieldTypes": ["json"],
-        "elements": [
-          { "type": "text_input", "action_id": "eventId", "label": "Event ID" },
-          { "type": "toggle", "action_id": "featured", "label": "Featured" },
-        ],
-      },
-    ],
-  },
+	"admin": {
+		"fieldWidgets": [
+			{
+				"name": "event-picker",
+				"label": "Event",
+				"fieldTypes": ["json"],
+				"elements": [
+					{ "type": "text_input", "action_id": "eventId", "label": "Event ID" },
+					{ "type": "toggle", "action_id": "featured", "label": "Featured" },
+				],
+			},
+		],
+	},
 }
 ```
 
@@ -181,31 +183,65 @@ Native plugins may set `admin.entry` and export React components:
 
 ```typescript title="src/admin.tsx"
 export const pages = {
-  "/settings": SettingsPage,
-}
+	"/settings": SettingsPage,
+};
 
 export const widgets = {
-  status: StatusWidget,
-}
+	status: StatusWidget,
+};
 
 export const fields = {
-  picker: ColorPickerField,
-}
+	picker: ColorPickerField,
+};
 ```
 
 The plugin definition points to the entry and declares its surfaces:
 
 ```typescript
 definePlugin({
-  id: "color",
-  version: "1.0.0",
-  admin: {
-    entry: "@my-org/plugin-color/admin",
-    pages: [{ path: "/settings", label: "Settings" }],
-    widgets: [{ id: "status", title: "Status", size: "half" }],
-    fieldWidgets: [{ name: "picker", label: "Color picker", fieldTypes: ["string"] }],
-  },
-})
+	id: "color",
+	version: "1.0.0",
+	admin: {
+		entry: "@my-org/plugin-color/admin",
+		pages: [{ path: "/settings", label: "Settings" }],
+		widgets: [{ id: "status", title: "Status", size: "half" }],
+	},
+});
 ```
 
+A schema field selects a `fields` entry with `widget: "<plugin-id>:<widget-name>"`. The component receives `value`, `onChange(value)`, `label`, `id`, and optionally `required`, `options`, `validation`, and `minimal`. `options` is the field's schema `options` unless the field is a `select` or `multiSelect` with legacy `validation.options`, in which case it is an array of `{ value, label }` items. The host renders no label around the widget, so render `label` yourself. A missing widget name falls back to the default editor for the field type. Trusted React widgets need no `admin.fieldWidgets` declaration; that field is for sandboxed Block Kit widgets.
+
 Native admin code must follow the repository's Kumo, localization, accessibility, and RTL rules. It runs with the site's authority and is not registry-installable.
+
+## Native content editor panels
+
+A native plugin adds a section to the settings sidebar of a saved entry by exporting `contentEditorPanels` from its admin entry. The panel needs the `adminEntry` and `admin.entry` pair so the module loads, but no `admin.pages` or `admin.widgets` declaration. Panels do not mount for new entries.
+
+```tsx title="src/admin.tsx"
+import type { ContentEditorPanelExtension } from "@emdash-cms/admin";
+
+// TranslatePanel's props are typed as ContentEditorPanelContext.
+import { TranslatePanel } from "./TranslatePanel.js";
+
+export const contentEditorPanels = [
+	{
+		id: "translate",
+		title: "Translate",
+		component: TranslatePanel,
+		collections: ["posts"],
+		order: 10,
+	},
+] satisfies readonly ContentEditorPanelExtension[];
+```
+
+`id`, `title`, and `component` are required, and `id` is unique within the plugin's panels. `collections` is an array of collection names or a predicate; omit it for every collection. `minRole` only hides the panel and does not authorize API calls. Lower `order` values render first. A render error stays inside the host's panel error boundary; catch errors in event handlers and async work yourself.
+
+The component receives `collection`, `locale`, `entry` (the entry as last saved), and `editorDraft`, which reads and patches the unsaved values in the open form:
+
+- `editorDraft` is `undefined` on hosts without draft access. Hide draft actions when it is missing, or declare the minimum `emdash` version in `peerDependencies`.
+- `get()` is synchronous and returns `{ revision, readOnly, fields, fieldDefinitions }`. `fields` holds JSON copies keyed by field slug, as the editor holds them: a boolean from storage is `0` or `1` until the user changes it, and a missing value is `null`. `fieldDefinitions` has `slug`, `label`, schema `type`, `required`, `translatable`, and `validation`.
+- The draft omits reference fields bound to a relation, unsupported field types, bylines, taxonomy terms, status, and the SEO image, canonical URL, and no-index setting. It adds `slug` (type `slug`, always present) and, in collections with SEO, `seo.title` (type `string`, `maxLength` 200) and `seo.description` (type `text`, `maxLength` 500). When writing through the content API, send these as `slug` and `seo: { title, description }`, never in `data`.
+- `patch(operations, { expectedRevision: snapshot.revision })` takes whole-value `{ op: "set", field, value }` and `{ op: "clear", field }` operations. It is synchronous, never throws, and applies all operations or none. A success writes the values into the form without saving. A patch to collection fields or the slug marks the form dirty, and the form autosaves as usual. The SEO panel saves `seo.title` and `seo.description` itself about half a second later, which takes effect at once, on published entries too, and is not stored in revisions.
+- A failure returns `{ ok: false, code, message }`. `EDITOR_DRAFT_STALE`: a draft field, slug, or SEO text changed since `get()`, or the editor switched entry or locale or unmounted. `EDITOR_DRAFT_READ_ONLY`: `readOnly` is true. `EDITOR_DRAFT_INVALID`: malformed or empty operations, a duplicate or unknown field, clearing `slug` or setting it to anything but a non-empty string, an SEO value over `maxLength`, a value with the wrong shape for its type, or Portable Text the editor cannot load. Recompute from a fresh `get()` before retrying. `message` is English; show localized text based on `code`.
+- A success can change the revision, so call `get()` again before another patch. Required, length, pattern, choice, reference, and slug-uniqueness rules are checked on save, not by `patch()`.
+- Read draft values and send them to an outside service only from an explicit user action, such as a button press, and tell the user where the content goes.

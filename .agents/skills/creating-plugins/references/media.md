@@ -18,8 +18,8 @@ Keep media authority as narrow as the plugin's behavior permits.
 With `media:write`, upload bytes through the bridge:
 
 ```typescript
-const bytes = await source.arrayBuffer()
-const uploaded = await ctx.media!.upload("report.pdf", "application/pdf", bytes)
+const bytes = await source.arrayBuffer();
+const uploaded = await ctx.media!.upload("report.pdf", "application/pdf", bytes);
 ```
 
 Both sandbox runners write through the configured media adapter and create a ready record. A sandbox does not follow a presigned upload URL directly.

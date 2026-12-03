@@ -80,21 +80,22 @@ routes: {
 
 ## Element Types
 
-| Type           | Description                                               |
-| -------------- | --------------------------------------------------------- |
-| `button`       | Action button with optional confirmation dialog           |
-| `link`         | Host-resolved navigation that does not dispatch an action |
-| `text_input`   | Single-line or multiline text input                       |
-| `number_input` | Numeric input with min/max                                |
-| `select`       | Dropdown select                                           |
-| `toggle`       | On/off switch                                             |
-| `secret_input` | Masked input for API keys and tokens                      |
-| `checkbox`     | Multi-select checkboxes                                   |
-| `radio`        | Single-select radio buttons                               |
-| `date_input`   | Date picker                                               |
-| `combobox`     | Searchable dropdown select                                |
-| `repeater`     | Array of records with scalar sub-fields                   |
-| `media_picker` | Media-library picker that stores the asset URL            |
+| Type           | Description                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `button`       | Action button with optional confirmation dialog                                          |
+| `link`         | Host-resolved navigation that does not dispatch an action                                |
+| `menu`         | Button that opens a list of choices; each choice dispatches `action_id` with its `value` |
+| `text_input`   | Single-line or multiline text input                                                      |
+| `number_input` | Numeric input with min/max                                                               |
+| `select`       | Dropdown select                                                                          |
+| `toggle`       | On/off switch                                                                            |
+| `secret_input` | Masked input for API keys and tokens                                                     |
+| `checkbox`     | Multi-select checkboxes                                                                  |
+| `radio`        | Single-select radio buttons                                                              |
+| `date_input`   | Date picker                                                                              |
+| `combobox`     | Searchable dropdown select                                                               |
+| `repeater`     | Array of records with scalar sub-fields                                                  |
+| `media_picker` | Media-library picker that stores the asset URL                                           |
 
 ## Block Syntax
 
@@ -108,9 +109,9 @@ routes: {
 
 ```json
 {
-  "type": "section",
-  "text": "Configure your plugin settings below.",
-  "accessory": { "type": "button", "label": "Refresh", "action_id": "refresh" }
+	"type": "section",
+	"text": "Configure your plugin settings below.",
+	"accessory": { "type": "button", "label": "Refresh", "action_id": "refresh" }
 }
 ```
 
@@ -124,11 +125,11 @@ routes: {
 
 ```json
 {
-  "type": "fields",
-  "fields": [
-    { "label": "Status", "value": "Active" },
-    { "label": "Last Sync", "value": "2 hours ago" }
-  ]
+	"type": "fields",
+	"fields": [
+		{ "label": "Status", "value": "Active" },
+		{ "label": "Last Sync", "value": "2 hours ago" }
+	]
 }
 ```
 
@@ -136,11 +137,11 @@ routes: {
 
 ```json
 {
-  "type": "stats",
-  "items": [
-    { "label": "Total", "value": "1,234", "trend": "up", "description": "+12% vs last week" },
-    { "label": "Active", "value": "567" }
-  ]
+	"type": "stats",
+	"items": [
+		{ "label": "Total", "value": "1,234", "trend": "up", "description": "+12% vs last week" },
+		{ "label": "Active", "value": "567" }
+	]
 }
 ```
 
@@ -152,31 +153,59 @@ routes: {
 
 ```json
 {
-  "type": "table",
-  "columns": [
-    { "key": "name", "label": "Name" },
-    { "key": "status", "label": "Status" },
-    { "key": "date", "label": "Date" }
-  ],
-  "rows": [{ "name": "Item 1", "status": "Active", "date": "2025-01-01" }],
-  "page_action_id": "browse_items",
-  "empty_text": "No items yet."
+	"type": "table",
+	"columns": [
+		{ "key": "name", "label": "Name" },
+		{ "key": "status", "label": "Status" },
+		{ "key": "date", "label": "Date" }
+	],
+	"rows": [{ "name": "Item 1", "status": "Active", "date": "2025-01-01" }],
+	"page_action_id": "browse_items",
+	"empty_text": "No items yet."
 }
 ```
 
 - `page_action_id` — required. The admin sends it as the `block_action` id when the user sorts a column or pages through results.
 - `empty_text` — shown in place of the table when `rows` is empty
 - `next_cursor` — set it to render a "Load more" control
+- `format` — per column: `text` (default), `badge`, `relative_time`, `number`, `code`, or `element`
+
+An `element` column holds a `button`, `link`, or `menu` per row, for row actions. A row without a value leaves the cell empty. Choosing a menu item sends a `block_action` with the menu's `action_id` and the item's `value`:
+
+```json
+{
+	"type": "table",
+	"columns": [
+		{ "key": "title", "label": "Entry" },
+		{ "key": "action", "label": "Actions", "format": "element" }
+	],
+	"rows": [
+		{
+			"title": "Hello world",
+			"action": {
+				"type": "menu",
+				"action_id": "translate",
+				"label": "Translate",
+				"items": [
+					{ "label": "French", "value": "fr:01K5POSTEXAMPLE" },
+					{ "label": "Italian", "value": "it:01K5POSTEXAMPLE" }
+				]
+			}
+		}
+	],
+	"page_action_id": "missing_page"
+}
+```
 
 ### Actions
 
 ```json
 {
-  "type": "actions",
-  "elements": [
-    { "type": "button", "label": "Save", "action_id": "save", "style": "primary" },
-    { "type": "button", "label": "Cancel", "action_id": "cancel" }
-  ]
+	"type": "actions",
+	"elements": [
+		{ "type": "button", "label": "Save", "action_id": "save", "style": "primary" },
+		{ "type": "button", "label": "Cancel", "action_id": "cancel" }
+	]
 }
 ```
 
@@ -184,24 +213,24 @@ routes: {
 
 ```json
 {
-  "type": "form",
-  "block_id": "settings",
-  "fields": [
-    { "type": "text_input", "action_id": "name", "label": "Name" },
-    { "type": "number_input", "action_id": "count", "label": "Count", "min": 0, "max": 100 },
-    {
-      "type": "select",
-      "action_id": "theme",
-      "label": "Theme",
-      "options": [
-        { "label": "Light", "value": "light" },
-        { "label": "Dark", "value": "dark" }
-      ]
-    },
-    { "type": "toggle", "action_id": "enabled", "label": "Enabled", "initial_value": true },
-    { "type": "secret_input", "action_id": "api_key", "label": "API Key" }
-  ],
-  "submit": { "label": "Save", "action_id": "save_settings" }
+	"type": "form",
+	"block_id": "settings",
+	"fields": [
+		{ "type": "text_input", "action_id": "name", "label": "Name" },
+		{ "type": "number_input", "action_id": "count", "label": "Count", "min": 0, "max": 100 },
+		{
+			"type": "select",
+			"action_id": "theme",
+			"label": "Theme",
+			"options": [
+				{ "label": "Light", "value": "light" },
+				{ "label": "Dark", "value": "dark" }
+			]
+		},
+		{ "type": "toggle", "action_id": "enabled", "label": "Enabled", "initial_value": true },
+		{ "type": "secret_input", "action_id": "api_key", "label": "API Key" }
+	],
+	"submit": { "label": "Save", "action_id": "save_settings" }
 }
 ```
 
@@ -209,17 +238,17 @@ routes: {
 
 ```json
 {
-  "type": "columns",
-  "columns": [
-    [
-      { "type": "header", "text": "Usage" },
-      { "type": "meter", "label": "Storage used", "value": 65 }
-    ],
-    [
-      { "type": "header", "text": "Activity" },
-      { "type": "context", "text": "Last sync 2 hours ago" }
-    ]
-  ]
+	"type": "columns",
+	"columns": [
+		[
+			{ "type": "header", "text": "Usage" },
+			{ "type": "meter", "label": "Storage used", "value": 65 }
+		],
+		[
+			{ "type": "header", "text": "Activity" },
+			{ "type": "context", "text": "Last sync 2 hours ago" }
+		]
+	]
 }
 ```
 
@@ -229,34 +258,34 @@ routes: {
 
 ```json
 {
-  "type": "chart",
-  "config": {
-    "chart_type": "timeseries",
-    "series": [
-      {
-        "name": "Requests",
-        "data": [
-          [1709596800000, 42],
-          [1709600400000, 67],
-          [1709604000000, 53]
-        ],
-        "color": "#086FFF"
-      },
-      {
-        "name": "Errors",
-        "data": [
-          [1709596800000, 2],
-          [1709600400000, 5],
-          [1709604000000, 1]
-        ]
-      }
-    ],
-    "x_axis_name": "Time",
-    "y_axis_name": "Count",
-    "style": "line",
-    "gradient": true,
-    "height": 300
-  }
+	"type": "chart",
+	"config": {
+		"chart_type": "timeseries",
+		"series": [
+			{
+				"name": "Requests",
+				"data": [
+					[1709596800000, 42],
+					[1709600400000, 67],
+					[1709604000000, 53]
+				],
+				"color": "#086FFF"
+			},
+			{
+				"name": "Errors",
+				"data": [
+					[1709596800000, 2],
+					[1709600400000, 5],
+					[1709604000000, 1]
+				]
+			}
+		],
+		"x_axis_name": "Time",
+		"y_axis_name": "Count",
+		"style": "line",
+		"gradient": true,
+		"height": 300
+	}
 }
 ```
 
@@ -272,23 +301,23 @@ For pie charts, gauges, or any ECharts visualization:
 
 ```json
 {
-  "type": "chart",
-  "config": {
-    "chart_type": "custom",
-    "options": {
-      "series": [
-        {
-          "type": "pie",
-          "data": [
-            { "value": 335, "name": "Published" },
-            { "value": 234, "name": "Draft" },
-            { "value": 120, "name": "Scheduled" }
-          ]
-        }
-      ]
-    },
-    "height": 300
-  }
+	"type": "chart",
+	"config": {
+		"chart_type": "custom",
+		"options": {
+			"series": [
+				{
+					"type": "pie",
+					"data": [
+						{ "value": 335, "name": "Published" },
+						{ "value": 234, "name": "Draft" },
+						{ "value": 120, "name": "Scheduled" }
+					]
+				}
+			]
+		},
+		"height": 300
+	}
 }
 ```
 
@@ -298,9 +327,9 @@ For pie charts, gauges, or any ECharts visualization:
 
 ```json
 {
-  "type": "code",
-  "code": "const greeting = \"Hello!\";\nconsole.log(greeting);",
-  "language": "ts"
+	"type": "code",
+	"code": "const greeting = \"Hello!\";\nconsole.log(greeting);",
+	"language": "ts"
 }
 ```
 
@@ -310,10 +339,10 @@ For pie charts, gauges, or any ECharts visualization:
 
 ```json
 {
-  "type": "meter",
-  "label": "Storage used",
-  "value": 65,
-  "custom_value": "6.5 GB / 10 GB"
+	"type": "meter",
+	"label": "Storage used",
+	"value": 65,
+	"custom_value": "6.5 GB / 10 GB"
 }
 ```
 
@@ -325,10 +354,10 @@ For pie charts, gauges, or any ECharts visualization:
 
 ```json
 {
-  "type": "banner",
-  "title": "API key invalid",
-  "description": "Please check your API key in settings.",
-  "variant": "error"
+	"type": "banner",
+	"title": "API key invalid",
+	"description": "Please check your API key in settings.",
+	"variant": "error"
 }
 ```
 
@@ -339,12 +368,12 @@ For pie charts, gauges, or any ECharts visualization:
 
 ```json
 {
-  "type": "empty",
-  "title": "No submissions",
-  "description": "New submissions appear here.",
-  "command_line": "pnpm run seed",
-  "size": "base",
-  "actions": [{ "type": "button", "action_id": "refresh", "label": "Refresh" }]
+	"type": "empty",
+	"title": "No submissions",
+	"description": "New submissions appear here.",
+	"command_line": "pnpm run seed",
+	"size": "base",
+	"actions": [{ "type": "button", "action_id": "refresh", "label": "Refresh" }]
 }
 ```
 
@@ -354,13 +383,13 @@ Use `tab` to group related blocks into labelled panels:
 
 ```json
 {
-  "type": "tab",
-  "panels": [
-    {
-      "label": "General",
-      "blocks": [{ "type": "context", "text": "General settings" }]
-    }
-  ]
+	"type": "tab",
+	"panels": [
+		{
+			"label": "General",
+			"blocks": [{ "type": "context", "text": "General settings" }]
+		}
+	]
 }
 ```
 
@@ -368,28 +397,30 @@ Use `tab` to group related blocks into labelled panels:
 
 ```json
 {
-  "type": "accordion",
-  "label": "Advanced settings",
-  "default_open": false,
-  "blocks": [{ "type": "context", "text": "Settings visible when expanded" }]
+	"type": "accordion",
+	"label": "Advanced settings",
+	"default_open": false,
+	"blocks": [{ "type": "context", "text": "Settings visible when expanded" }]
 }
 ```
 
 ## Repeater and media picker elements
 
-`repeater` and `media_picker` are admin-authoring elements, not ordinary fields in a sandboxed admin-page `form`.
+`repeater` is an authoring element for native plugin Portable Text block forms. `media_picker` works there and in [declarative field widgets](#declarative-field-widgets). Neither is an ordinary field in a sandboxed admin-page `form`.
 
-`repeater` captures an array of objects. Its nested fields are limited to `text_input`, `number_input`, `select`, and `toggle`:
+`repeater` captures an array of objects. Its nested fields support `text_input`, `number_input`, `select`, `toggle`, and `media_picker`.
+
+The following repeater captures images and captions. Each `image` value is the selected asset's URL string:
 
 ```typescript
 {
 	"type": "repeater",
-	"action_id": "items",
-	"label": "Questions",
-	"item_label": "Question",
+	"action_id": "slides",
+	"label": "Slides",
+	"item_label": "Slide",
 	"fields": [
-		{ "type": "text_input", "action_id": "question", "label": "Question" },
-		{ "type": "text_input", "action_id": "answer", "label": "Answer", "multiline": true }
+		{ "type": "media_picker", "action_id": "image", "label": "Image", "mime_type_filter": "image/" },
+		{ "type": "text_input", "action_id": "caption", "label": "Caption" }
 	]
 }
 ```
@@ -404,6 +435,32 @@ Use `tab` to group related blocks into labelled panels:
 	"mime_type_filter": "image/"
 }
 ```
+
+## Dynamic select options (`optionsRoute`)
+
+A `select` in a Portable Text block's `fields` can set `optionsRoute` to fill its dropdown from one of the plugin's own routes. It also works for a `select` nested in a `repeater` in those fields.
+
+```typescript
+// storage
+cards: { indexes: ["title"] },
+
+// routes
+"cards/list": {
+	handler: async (ctx) => {
+		const result = await ctx.storage.cards.query({ limit: 100 });
+		return { items: result.items.map((card) => ({ id: card.id, name: card.data.title })) };
+	},
+},
+
+// admin.portableTextBlocks[].fields
+{ type: "select", action_id: "cardId", label: "Card", options: [], optionsRoute: "cards/list" }
+```
+
+- Each `select` with `optionsRoute` calls `POST /_emdash/api/plugins/<pluginId>/<optionsRoute>` when it renders, so every field instance and repeater item sends its own request. The request has `X-EmDash-Request: 1` and a `{}` body.
+- It is an ordinary plugin route: it needs `plugins:manage` unless the route declares another `permission`.
+- The handler returns `{ items: Array<{ id: string; name: string }> }`. The route responds with the standard EmDash envelope (`{ success: true, data: { items: [...] } }`), and the editor reads `data.items`. `id` becomes the stored value and `name` the label. Other item properties are ignored.
+- The field shows a loading state while the request runs. A failed request, a non-OK response, or a response without an `items` array falls back to the static `options`.
+- `optionsRoute` only takes effect in the Portable Text block editor. Admin pages, widgets, saved-entry panels, and declarative field widgets ignore it and read only the static `options`. Block Kit responses must give a `select` at least one static option.
 
 ## Declarative field widgets
 
@@ -427,18 +484,18 @@ Show/hide fields based on other field values. Evaluated client-side, no round-tr
 
 ```json
 {
-  "type": "toggle",
-  "action_id": "auth_enabled",
-  "label": "Enable Authentication"
+	"type": "toggle",
+	"action_id": "auth_enabled",
+	"label": "Enable Authentication"
 }
 ```
 
 ```json
 {
-  "type": "secret_input",
-  "action_id": "api_key",
-  "label": "API Key",
-  "condition": { "field": "auth_enabled", "eq": true }
+	"type": "secret_input",
+	"action_id": "api_key",
+	"label": "API Key",
+	"condition": { "field": "auth_enabled", "eq": true }
 }
 ```
 
@@ -447,82 +504,84 @@ Show/hide fields based on other field values. Evaluated client-side, no round-tr
 `@emdash-cms/blocks` provides TypeScript helpers:
 
 ```typescript
-import { blocks, elements } from "@emdash-cms/blocks"
+import { blocks, elements } from "@emdash-cms/blocks";
 
 const {
-  header,
-  form,
-  section,
-  stats,
-  timeseriesChart,
-  customChart,
-  banner: bannerBlock,
-  empty,
-  accordion,
-} = blocks
-const { textInput, toggle, select, button, repeater, mediaPicker } = elements
+	header,
+	form,
+	section,
+	stats,
+	timeseriesChart,
+	customChart,
+	banner: bannerBlock,
+	empty,
+	accordion,
+} = blocks;
+const { textInput, toggle, select, button, repeater, mediaPicker } = elements;
 
 return {
-  blocks: [
-    header("Settings"),
-    form({
-      blockId: "settings",
-      fields: [
-        textInput("site_title", "Site Title", { initialValue: "My Site" }),
-        toggle("generate_sitemap", "Generate Sitemap", { initialValue: true }),
-        select("robots", "Default Robots", [
-          { label: "Index, Follow", value: "index,follow" },
-          { label: "No Index", value: "noindex,follow" },
-        ]),
-      ],
-      submit: { label: "Save", actionId: "save" },
-    }),
-    // Timeseries chart
-    timeseriesChart({
-      series: [
-        {
-          name: "Page Views",
-          data: [
-            [Date.now() - 3600000, 100],
-            [Date.now(), 150],
-          ],
-        },
-      ],
-      yAxisName: "Views",
-      gradient: true,
-    }),
-    // Pie chart via custom ECharts options
-    customChart({
-      options: {
-        series: [
-          {
-            type: "pie",
-            data: [
-              { value: 335, name: "Published" },
-              { value: 234, name: "Draft" },
-            ],
-          },
-        ],
-      },
-    }),
-  ],
-}
+	blocks: [
+		header("Settings"),
+		form({
+			blockId: "settings",
+			fields: [
+				textInput("site_title", "Site Title", { initialValue: "My Site" }),
+				toggle("generate_sitemap", "Generate Sitemap", { initialValue: true }),
+				select("robots", "Default Robots", [
+					{ label: "Index, Follow", value: "index,follow" },
+					{ label: "No Index", value: "noindex,follow" },
+				]),
+			],
+			submit: { label: "Save", actionId: "save" },
+		}),
+		// Timeseries chart
+		timeseriesChart({
+			series: [
+				{
+					name: "Page Views",
+					data: [
+						[Date.now() - 3600000, 100],
+						[Date.now(), 150],
+					],
+				},
+			],
+			yAxisName: "Views",
+			gradient: true,
+		}),
+		// Pie chart via custom ECharts options
+		customChart({
+			options: {
+				series: [
+					{
+						type: "pie",
+						data: [
+							{ value: 335, name: "Published" },
+							{ value: 234, name: "Draft" },
+						],
+					},
+				],
+			},
+		}),
+	],
+};
 ```
+
+`elements.menu(actionId, label, items, { style })` builds a `menu` element for `actions` blocks, section accessories, empty-state actions, and table `element` columns.
 
 ## Button Confirmations
 
 ```json
 {
-  "type": "button",
-  "label": "Delete All",
-  "action_id": "delete_all",
-  "style": "danger",
-  "confirm": {
-    "title": "Are you sure?",
-    "text": "This cannot be undone.",
-    "confirm": "Delete",
-    "deny": "Cancel"
-  }
+	"type": "button",
+	"label": "Delete All",
+	"action_id": "delete_all",
+	"style": "danger",
+	"confirm": {
+		"title": "Are you sure?",
+		"text": "This cannot be undone.",
+		"confirm": "Delete",
+		"deny": "Cancel"
+	}
 }
 ```
 
@@ -549,10 +608,10 @@ Use a structured link target instead of returning an admin URL:
 
 ```json
 {
-  "type": "link",
-  "label": "Edit article",
-  "target": { "kind": "content", "collection": "posts", "id": "post-1", "locale": "ar" },
-  "appearance": "primary"
+	"type": "link",
+	"label": "Edit article",
+	"target": { "kind": "content", "collection": "posts", "id": "post-1", "locale": "ar" },
+	"appearance": "primary"
 }
 ```
 
@@ -564,10 +623,10 @@ The admin route receives host-attested UI context separately from the interactio
 
 ```typescript
 const { locale, direction, surface } = routeCtx.ui ?? {
-  locale: "en",
-  direction: "ltr",
-  surface: "admin-page",
-}
+	locale: "en",
+	direction: "ltr",
+	surface: "admin-page",
+};
 ```
 
 The UI locale is the administrator's active locale. It is separate from the site's default content locale in `ctx.site.locale`. Runtime page labels can use it to select localized Block Kit text; manifest navigation labels remain static.
@@ -578,7 +637,7 @@ Return a `toast` alongside blocks to show a notification:
 
 ```typescript
 return {
-  blocks: [/* ... */],
-  toast: { message: "Settings saved", type: "success" }, // "success" | "error" | "info"
-}
+	blocks: [/* ... */],
+	toast: { message: "Settings saved", type: "success" }, // "success" | "error" | "info"
+};
 ```

@@ -78,7 +78,13 @@ const rows = entriesData.map(({ searchResult: result, entry, collection }) => {
     readingTime,
     publishedAt,
     featuredImage: entry?.data?.featured_image,
-    excerpt: entry?.data?.excerpt ?? entry?.data?.description,
+    excerpt:
+      entry?.data &&
+      ("excerpt" in entry.data
+        ? entry.data.excerpt
+        : "description" in entry.data
+          ? entry.data.description
+          : undefined),
   }
 })
 
