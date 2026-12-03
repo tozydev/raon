@@ -35,7 +35,10 @@ function getImageUrl(img: unknown): string | undefined {
   return undefined
 }
 
-const featuredImageUrl = getImageUrl(project.data.featured_image)
+// Ảnh đầu tiên của bộ sưu tập làm ảnh bìa, phần còn lại hiển thị trong mục "Hình ảnh dự án"
+const [coverItem, ...galleryRest] = (project.data.gallery ?? []).filter((item) => item?.image)
+const coverImage = coverItem?.image
+const featuredImageUrl = getImageUrl(coverImage)
 const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings())
 
 // SEO meta
@@ -143,18 +146,18 @@ const modifiedTime = project.data.updatedAt?.toISOString()
         )}
 
         <!-- Ảnh chính dự án -->
-        {project.data.featured_image && (
-          <figure class="mb-8" {...project.edit.featured_image}>
+        {coverImage && (
+          <figure class="mb-8" {...project.edit.gallery}>
             <div class="aspect-video w-full rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800">
               <Image
-                image={project.data.featured_image}
+                image={coverImage}
                 class="w-full h-full object-cover block"
                 priority
               />
             </div>
-            {project.data.featured_image.alt && (
+            {coverImage.alt && (
               <figcaption class="mt-2 text-center text-xs text-neutral-500 dark:text-neutral-400">
-                {project.data.featured_image.alt}
+                {coverImage.alt}
               </figcaption>
             )}
           </figure>
@@ -169,15 +172,15 @@ const modifiedTime = project.data.updatedAt?.toISOString()
       )}
 
       <!-- Bộ sưu tập hình ảnh dự án nếu có -->
-      {project.data.gallery && project.data.gallery.length > 0 && (
+      {galleryRest.length > 0 && (
         <section aria-label="Bộ sưu tập hình ảnh dự án" class="mb-12">
           <h2 class="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 mb-6">
             Hình ảnh dự án
           </h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {project.data.gallery.map(
+            {galleryRest.map(
               (item) =>
-                item?.image && (
+                item.image && (
                   <div class="aspect-video rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800">
                     <Image image={item.image} class="w-full h-full object-cover block" />
                   </div>

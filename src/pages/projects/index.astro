@@ -69,12 +69,12 @@ const projectsWithLabels = projects.map((project) => ({
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
             {projectsWithLabels.map(({ project, labels }) => (
               <article class="border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden flex flex-col bg-white dark:bg-neutral-900/50">
-                {project.data.featured_image && (
+                {project.data.gallery?.[0]?.image && (
                   <div
-                    {...project.edit.featured_image}
+                    {...project.edit.gallery}
                     class="aspect-video w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800"
                   >
-                    <Image image={project.data.featured_image} class="w-full h-full object-cover" />
+                    <Image image={project.data.gallery[0].image} class="w-full h-full object-cover" />
                   </div>
                 )}
 
