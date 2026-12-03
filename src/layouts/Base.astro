@@ -2,9 +2,10 @@
 import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash"
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui"
 import { createPublicPageContext } from "emdash/page"
-import { Search, Sun, Moon, Monitor } from "reicon-astro"
+import { Sun, Moon, Monitor, Menu, Xmark } from "reicon-astro"
 import { getSiteLocale } from "../utils/locale"
 import { resolveStarterSiteIdentity } from "../utils/site-identity"
+import { resolveSocialLinks } from "../utils/social"
 import "../styles/main.css"
 
 interface Props {
@@ -20,6 +21,8 @@ interface Props {
   author?: string | null
   /** Pass content reference for plugin page contributions on content pages */
   content?: { collection: string; id: string; slug?: string | null }
+  /** Full-bleed page: header and footer float over a backdrop passed in the "backdrop" slot */
+  immersive?: boolean
 }
 
 const {
@@ -34,6 +37,7 @@ const {
   modifiedTime,
   author,
   content,
+  immersive = false,
 } = Astro.props
 
 const [settingsResult, menuResult] = await Promise.all([
@@ -48,37 +52,7 @@ if (Astro.cache?.enabled) {
 
 const { siteTitle, siteTagline, siteLogo, social } = resolveStarterSiteIdentity(settingsResult.data)
 
-const socialConfig: Record<string, { label: string; baseUrl: string }> = {
-  github: { label: "GitHub", baseUrl: "https://github.com" },
-  twitter: { label: "X (Twitter)", baseUrl: "https://x.com" },
-  facebook: { label: "Facebook", baseUrl: "https://facebook.com" },
-  instagram: { label: "Instagram", baseUrl: "https://instagram.com" },
-  linkedin: { label: "LinkedIn", baseUrl: "https://linkedin.com/in" },
-  youtube: { label: "YouTube", baseUrl: "https://youtube.com/@" },
-}
-
-const socialLinks = Object.entries(social ?? {})
-  .filter(([, value]) => typeof value === "string" && value.trim().length > 0)
-  .map(([platform, value]) => {
-    let raw = (value as string).trim()
-    const config = socialConfig[platform]
-
-    let finalUrl = raw
-    if (raw.startsWith("http://") || raw.startsWith("https://")) {
-      finalUrl = raw
-    } else {
-      // Bỏ ký tự '@' ở đầu nếu có
-      raw = raw.replace(/^@/, "")
-      const base = config?.baseUrl ?? "https://"
-      finalUrl = base.endsWith("/") || base.endsWith("@") ? `${base}${raw}` : `${base}/${raw}`
-    }
-
-    return {
-      platform,
-      label: config?.label ?? platform,
-      url: finalUrl,
-    }
-  })
+const socialLinks = resolveSocialLinks(social)
 
 const titleIncludesSiteName =
   title === siteTitle || title.endsWith(` | ${siteTitle}`) || title.endsWith(` — ${siteTitle}`)
@@ -125,6 +99,29 @@ function navCurrent(url: string): "page" | "true" | undefined {
   return undefined
 }
 
+// Chrome colours: neutral on plain pages, white over the immersive backdrop
+const ui = immersive
+  ? {
+      body: "relative isolate min-h-dvh text-white",
+      header: "relative z-10 border-transparent text-shadow-sm text-shadow-black/25",
+      navLink: "text-white/80 hover:text-white aria-[current=page]:text-white",
+      adminBtn: "border-white/30 hover:bg-white/15",
+      // Kính đặc, đổi theo sáng/tối; đậm hơn hàng nút mạng xã hội ở giữa trang
+      iconBtn:
+        "bg-white/70 text-neutral-800 ring-1 ring-neutral-900/10 shadow-lg shadow-black/10 inset-shadow-[0_1px_0_rgb(255_255_255/0.7)] backdrop-blur-xl backdrop-saturate-150 text-shadow-none hover:bg-white/85 hover:text-neutral-950 " +
+        "dark:bg-neutral-950/50 dark:text-white dark:ring-white/20 dark:shadow-black/25 dark:inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] dark:hover:bg-neutral-950/65 dark:hover:text-white",
+    }
+  : {
+      body: "min-h-screen bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100",
+      header: "z-10 border-neutral-200 dark:border-neutral-800",
+      navLink:
+        "text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white aria-[current=page]:text-neutral-950 dark:aria-[current=page]:text-white",
+      adminBtn:
+        "border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800",
+      iconBtn:
+        "bg-neutral-100 text-neutral-700 ring-1 ring-neutral-200 hover:bg-neutral-200 hover:text-neutral-950 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-white",
+    }
+
 const lang = getSiteLocale() ?? Astro.currentLocale ?? "vi"
 const year = new Date().getFullYear()
 ---
@@ -152,16 +149,20 @@ const year = new Date().getFullYear()
           return item.startsWith("theme=")
         })
         var theme = row ? row.slice(6) : null
+        var root = document.documentElement
         if (theme === "dark" || theme === "light") {
-          document.documentElement.classList.add(theme)
-        } else if (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-          document.documentElement.classList.add("dark")
+          root.classList.add(theme)
+        } else {
+          theme = "system"
+          if (window.matchMedia("(prefers-color-scheme: dark)").matches) root.classList.add("dark")
         }
+        root.dataset.themeMode = theme
       })()
     </script>
   </head>
-  <body class="min-h-screen flex flex-col bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased">
+  <body class:list={["flex flex-col antialiased", ui.body]}>
     <EmDashBodyStart page={pageCtx} />
+    <slot name="backdrop" />
 
     <a
       href="#main"
@@ -170,18 +171,18 @@ const year = new Date().getFullYear()
       Bỏ qua đến nội dung
     </a>
 
-    <header class="w-full border-b border-neutral-200 dark:border-neutral-800">
+    <header class:list={["relative w-full border-b", ui.header]}>
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 grid grid-cols-[auto_1fr_auto] items-center gap-4">
         <a href="/" class="font-semibold text-lg shrink-0">
           {siteLogo ? (
             <img src={siteLogo.url} alt={siteLogo.alt || siteTitle} class="h-8 w-auto block" />
           ) : (
-            <span>{siteTitle}</span>
+            <span>tozydev.</span>
           )}
         </a>
 
         {menuItems.length > 0 && (
-          <nav aria-label="Main" class="flex justify-center">
+          <nav aria-label="Main" class="hidden sm:flex justify-center">
             <ul class="flex items-center gap-6">
               {menuItems.map((item) => (
                 <li>
@@ -190,7 +191,7 @@ const year = new Date().getFullYear()
                     target={item.target}
                     rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
                     aria-current={navCurrent(item.url)}
-                    class="text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white transition-colors aria-[current=page]:font-medium aria-[current=page]:text-neutral-950 dark:aria-[current=page]:text-white"
+                    class:list={["transition-colors aria-[current=page]:font-medium", ui.navLink]}
                   >
                     {item.label}
                   </a>
@@ -200,169 +201,221 @@ const year = new Date().getFullYear()
           </nav>
         )}
 
-        <div class="flex items-center gap-3 justify-end">
-          <a
-            href="/search"
-            aria-label="Tìm kiếm"
-            class="p-2 text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-          >
-            <Search size={18} />
-          </a>
-
+        <div class="col-start-3 flex items-center gap-2 justify-end">
           {isLoggedIn && (
             <a
               href="/_emdash/admin"
-              class="text-sm px-2.5 py-1 border border-neutral-300 dark:border-neutral-700 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              class:list={[
+                "hidden sm:inline-block mr-1.5 text-sm px-2.5 py-1 border rounded",
+                ui.adminBtn,
+              ]}
             >
               Admin
             </a>
           )}
+
+          <!-- Icon lấy theo data-theme-mode trên <html> (đặt sẵn trong <head>) nên không bị nháy khi tải trang -->
+          <button
+            type="button"
+            id="theme-toggle"
+            class:list={[
+              "grid size-9 shrink-0 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
+              ui.iconBtn,
+            ]}
+          >
+            <Sun size={17} class="hidden in-data-[theme-mode=light]:block" />
+            <Moon size={17} class="hidden in-data-[theme-mode=dark]:block" />
+            <Monitor size={17} class="hidden in-data-[theme-mode=system]:block" />
+          </button>
+
+          {(menuItems.length > 0 || isLoggedIn) && (
+            <button
+              type="button"
+              id="nav-toggle"
+              aria-expanded="false"
+              aria-controls="mobile-nav"
+              aria-label="Mở menu"
+              class:list={[
+                "group sm:hidden",
+                "grid size-9 shrink-0 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
+                ui.iconBtn,
+              ]}
+            >
+              <Menu size={18} class="group-aria-expanded:hidden" />
+              <Xmark size={18} class="hidden group-aria-expanded:block" />
+            </button>
+          )}
         </div>
       </div>
+
+      <nav
+        id="mobile-nav"
+        aria-label="Main"
+        hidden
+        class="absolute inset-x-3 top-[calc(100%-0.25rem)] z-20 rounded-2xl bg-white/95 p-2 text-neutral-900 shadow-xl shadow-black/10 ring-1 ring-neutral-900/5 backdrop-blur-md text-shadow-none sm:hidden dark:bg-neutral-900/95 dark:text-white dark:ring-white/10"
+      >
+        <ul class="flex flex-col">
+          {menuItems.map((item) => (
+            <li>
+              <a
+                href={item.url}
+                target={item.target}
+                rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+                aria-current={navCurrent(item.url)}
+                class="flex items-center rounded-xl px-4 py-3 text-base font-medium text-neutral-700 transition-colors hover:bg-neutral-900/5 aria-[current]:bg-neutral-900/5 aria-[current]:text-neutral-950 dark:text-white/80 dark:hover:bg-white/10 dark:aria-[current]:bg-white/10 dark:aria-[current]:text-white"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+          {isLoggedIn && (
+            <li class="mt-1 border-t border-neutral-900/5 pt-1 dark:border-white/10">
+              <a
+                href="/_emdash/admin"
+                class="flex items-center rounded-xl px-4 py-3 text-sm text-neutral-500 transition-colors hover:bg-neutral-900/5 dark:text-white/60 dark:hover:bg-white/10"
+              >
+                Admin
+              </a>
+            </li>
+          )}
+        </ul>
+      </nav>
     </header>
 
-    <main id="main" tabindex="-1" class="flex-1 w-full outline-none">
+    <main
+      id="main"
+      tabindex="-1"
+      class:list={["flex-1 w-full outline-none", immersive && "flex flex-col overflow-clip"]}
+    >
       <slot />
     </main>
 
-    <footer class="w-full border-t border-neutral-200 dark:border-neutral-800 mt-auto py-5">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-600 dark:text-neutral-400">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span>{`© ${year} ${siteTitle}.`}</span>
-          <span>
-            Powered by{" "}
-            <a
-              href="https://emdashcms.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-neutral-950 dark:hover:text-white underline underline-offset-2"
-            >
-              EmDash
-            </a>
-          </span>
-        </div>
+    {!immersive && (
+      <footer class="w-full border-t border-neutral-200 dark:border-neutral-800 mt-auto py-5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-600 dark:text-neutral-400">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{`© ${year} ${siteTitle}.`}</span>
+            <span>
+              Powered by{" "}
+              <a
+                href="https://emdashcms.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline underline-offset-2 hover:text-neutral-950 dark:hover:text-white"
+              >
+                EmDash
+              </a>
+            </span>
+          </div>
 
-        <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-          {socialLinks.length > 0 && (
-            <div class="flex items-center gap-4">
-              {socialLinks.map((item) => (
+          <ul class="flex flex-wrap items-center gap-4">
+            {socialLinks.map((item) => (
+              <li>
                 <a
                   href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="hover:text-neutral-950 dark:hover:text-white transition-colors"
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "me noopener noreferrer" : undefined}
+                  class="transition-colors hover:text-neutral-950 dark:hover:text-white"
                 >
                   {item.label}
                 </a>
-              ))}
-            </div>
-          )}
-
-          <a href="/rss.xml" class="hover:text-neutral-950 dark:hover:text-white transition-colors">
-            RSS feed
-          </a>
-
-          <div
-            role="group"
-            aria-label="Giao diện hiển thị"
-            class="flex items-center gap-1 border border-neutral-200 dark:border-neutral-800 rounded p-0.5"
-          >
-            <button
-              type="button"
-              class="theme-btn p-1.5 rounded transition-colors text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white aria-pressed:bg-neutral-200 dark:aria-pressed:bg-neutral-800 aria-pressed:text-neutral-950 dark:aria-pressed:text-white"
-              data-theme="light"
-              aria-label="Chế độ sáng"
-              title="Sáng"
-            >
-              <Sun size={15} />
-            </button>
-            <button
-              type="button"
-              class="theme-btn p-1.5 rounded transition-colors text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white aria-pressed:bg-neutral-200 dark:aria-pressed:bg-neutral-800 aria-pressed:text-neutral-950 dark:aria-pressed:text-white"
-              data-theme="dark"
-              aria-label="Chế độ tối"
-              title="Tối"
-            >
-              <Moon size={15} />
-            </button>
-            <button
-              type="button"
-              class="theme-btn p-1.5 rounded transition-colors text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white aria-pressed:bg-neutral-200 dark:aria-pressed:bg-neutral-800 aria-pressed:text-neutral-950 dark:aria-pressed:text-white"
-              data-theme="system"
-              aria-label="Theo hệ thống"
-              title="Hệ thống"
-            >
-              <Monitor size={15} />
-            </button>
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
-    </footer>
+      </footer>
+    )}
 
     <script>
-      const themeBtns = document.querySelectorAll<HTMLButtonElement>(".theme-btn")
+      type ThemeMode = "light" | "dark" | "system"
+
       const root = document.documentElement
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)")
+      const themeToggle = document.getElementById("theme-toggle")
+      const NEXT_MODE: Record<ThemeMode, ThemeMode> = {
+        system: "light",
+        light: "dark",
+        dark: "system",
+      }
+      const MODE_LABEL: Record<ThemeMode, string> = {
+        light: "Sáng",
+        dark: "Tối",
+        system: "Theo hệ thống",
+      }
 
-      function setCookie(name: string, value: string, maxAge: number = 31536000) {
+      function getStoredMode(): ThemeMode {
+        const value = document.cookie
+          .split("; ")
+          .find((item) => item.startsWith("theme="))
+          ?.slice(6)
+        return value === "light" || value === "dark" ? value : "system"
+      }
+
+      function applyMode(mode: ThemeMode) {
+        const dark = mode === "dark" || (mode === "system" && prefersDark.matches)
+        root.classList.toggle("dark", dark)
+        root.classList.toggle("light", mode === "light")
+        root.dataset.themeMode = mode
+        const label = `Giao diện: ${MODE_LABEL[mode]}. Bấm để chuyển sang ${MODE_LABEL[NEXT_MODE[mode]]}`
+        themeToggle?.setAttribute("aria-label", label)
+        themeToggle?.setAttribute("title", label)
+      }
+
+      function storeMode(mode: ThemeMode) {
         const secure = location.protocol === "https:" ? "; Secure" : ""
-        if (value === "") {
-          document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax${secure}`
-        } else {
-          document.cookie = `${name}=${value}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`
-        }
+        document.cookie =
+          mode === "system"
+            ? `theme=; path=/; max-age=0; SameSite=Lax${secure}`
+            : `theme=${mode}; path=/; max-age=31536000; SameSite=Lax${secure}`
       }
 
-      function applyThemeClass(theme: string) {
-        root.classList.remove("light", "dark")
-        if (theme === "dark" || theme === "light") {
-          root.classList.add(theme)
-        } else if (theme === "system") {
-          if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-            root.classList.add("dark")
-          }
-        }
+      applyMode(getStoredMode())
+
+      prefersDark.addEventListener("change", () => {
+        if (getStoredMode() === "system") applyMode("system")
+      })
+
+      // Vòng chuyển: Theo hệ thống → Sáng → Tối → Theo hệ thống
+      themeToggle?.addEventListener("click", () => {
+        const next = NEXT_MODE[getStoredMode()]
+        storeMode(next)
+        applyMode(next)
+      })
+
+      // Menu mobile
+      const navToggle = document.getElementById("nav-toggle")
+      const mobileNav = document.getElementById("mobile-nav")
+
+      function setNavOpen(open: boolean) {
+        if (!navToggle || !mobileNav) return
+        mobileNav.hidden = !open
+        navToggle.setAttribute("aria-expanded", String(open))
+        navToggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu")
       }
 
-      function setTheme(theme: string) {
-        if (theme === "system") {
-          setCookie("theme", "")
-        } else {
-          setCookie("theme", theme)
-        }
-        applyThemeClass(theme)
-        updateActiveBtn(theme)
-      }
+      navToggle?.addEventListener("click", () => setNavOpen(mobileNav?.hidden === true))
 
-      function updateActiveBtn(theme: string) {
-        themeBtns.forEach((btn) => {
-          const active = btn.dataset.theme === theme
-          btn.setAttribute("aria-pressed", String(active))
-        })
-      }
-
-      function getStoredTheme(): string {
-        const row = document.cookie.split("; ").find((item) => item.startsWith("theme="))
-        return row?.slice(6) || "system"
-      }
-
-      // Khởi tạo trạng thái giao diện ban đầu
-      const initialTheme = getStoredTheme()
-      setTheme(initialTheme)
-
-      // Lắng nghe thay đổi theme từ hệ điều hành khi đang ở chế độ system
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-        if (getStoredTheme() === "system") {
-          root.classList.remove("light", "dark")
-          if (e.matches) {
-            root.classList.add("dark")
-          }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && mobileNav && !mobileNav.hidden) {
+          setNavOpen(false)
+          navToggle?.focus()
         }
       })
 
-      themeBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          setTheme(btn.dataset.theme || "system")
-        })
+      document.addEventListener("click", (e) => {
+        const target = e.target as Node
+        if (
+          mobileNav &&
+          !mobileNav.hidden &&
+          !mobileNav.contains(target) &&
+          !navToggle?.contains(target)
+        ) {
+          setNavOpen(false)
+        }
+      })
+
+      window.matchMedia("(min-width: 40rem)").addEventListener("change", (e) => {
+        if (e.matches) setNavOpen(false)
       })
     </script>
     <EmDashBodyEnd page={pageCtx} />

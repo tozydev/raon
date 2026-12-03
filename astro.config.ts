@@ -9,6 +9,10 @@ import { github } from "emdash/auth/providers/github"
 
 export default defineConfig({
   output: "server",
+  server: {
+    // Lắng nghe mọi interface để mở dev server từ thiết bị khác trong mạng LAN
+    host: "0.0.0.0",
+  },
   adapter: cloudflare({
     sessionKVBindingName: "CACHE",
   }),

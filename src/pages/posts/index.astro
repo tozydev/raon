@@ -3,7 +3,6 @@ import { getEmDashCollection, getTermsForEntries } from "emdash"
 import { Image } from "emdash/ui"
 import Base from "../../layouts/Base.astro"
 import { formatDate } from "../../utils/locale"
-import { getReadingTime } from "../../utils/reading-time"
 
 const { entries: allPosts, cacheHint } = await getEmDashCollection("posts", {
   orderBy: { published_at: "desc" },
@@ -44,7 +43,6 @@ const tagsByEntry = await getTermsForEntries(
 const postsWithData = filteredPosts.map((post) => ({
   post,
   tags: tagsByEntry.get(post.data.id) ?? [],
-  readingTime: getReadingTime(post.data.content),
 }))
 ---
 
@@ -102,7 +100,7 @@ const postsWithData = filteredPosts.map((post) => ({
         </div>
       ) : (
         <div class="flex flex-col gap-8">
-          {postsWithData.map(({ post, tags, readingTime }) => (
+          {postsWithData.map(({ post, tags }) => (
             <article class="flex flex-col sm:flex-row gap-6 items-start">
               {post.data.featured_image && (
                 <div
@@ -117,15 +115,13 @@ const postsWithData = filteredPosts.map((post) => ({
               )}
 
               <div class="flex-1 min-w-0">
-                <!-- Date + reading time -->
+                <!-- Date -->
                 <div class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5 flex items-center gap-1.5">
                   {post.data.publishedAt && (
                     <time datetime={post.data.publishedAt.toISOString()}>
                       {formatDate(post.data.publishedAt, "short")}
                     </time>
                   )}
-                  {post.data.publishedAt && <span>·</span>}
-                  <span>{readingTime} phút đọc</span>
                 </div>
 
                 <!-- Title -->

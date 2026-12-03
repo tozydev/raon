@@ -8,7 +8,6 @@ import {
 import { Image } from "emdash/ui"
 import Base from "../../layouts/Base.astro"
 import { formatDate } from "../../utils/locale"
-import { getReadingTime } from "../../utils/reading-time"
 
 const slug = decodeSlug(Astro.params.slug)
 const termsResult = await getTaxonomyTermsWithCacheHint("tag", {
@@ -46,7 +45,6 @@ const tagsByEntry = await getTermsForEntries(
 const filteredPosts = posts.map((post) => ({
   post,
   tags: (tagsByEntry.get(post.data.id) ?? []).filter((t) => t.slug !== term.slug),
-  readingTime: getReadingTime(post.data.content),
 }))
 ---
 
@@ -73,7 +71,7 @@ const filteredPosts = posts.map((post) => ({
       {filteredPosts.length > 0 ? (
         <>
           <div class="flex flex-col gap-8 mb-10">
-            {filteredPosts.map(({ post, tags, readingTime }) => (
+            {filteredPosts.map(({ post, tags }) => (
               <article class="flex flex-col sm:flex-row gap-6 items-start">
                 {post.data.featured_image && (
                   <div
@@ -88,15 +86,13 @@ const filteredPosts = posts.map((post) => ({
                 )}
 
                 <div class="flex-1 min-w-0">
-                  <!-- Date + reading time -->
+                  <!-- Date -->
                   <div class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5 flex items-center gap-1.5">
                     {post.data.publishedAt && (
                       <time datetime={post.data.publishedAt.toISOString()}>
                         {formatDate(post.data.publishedAt, "short")}
                       </time>
                     )}
-                    {post.data.publishedAt && <span>·</span>}
-                    <span>{readingTime} phút đọc</span>
                   </div>
 
                   <!-- Title -->

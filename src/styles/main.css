@@ -62,3 +62,36 @@ mark {
 .widget h3 {
   display: none !important;
 }
+
+/* Trang chủ: ảnh nền theo theme. Dùng background-image để trình duyệt chỉ tải ảnh của theme đang bật. */
+.home-backdrop {
+  background-color: rgb(104 184 248);
+  background-image: url("/_raon/images/home/light-1672.webp");
+  background-size: cover;
+  background-position: 72% 50%;
+}
+
+:is(.dark) .home-backdrop {
+  background-color: rgb(8 40 104);
+  background-image: url("/_raon/images/home/dark-1672.webp");
+}
+
+@media (max-width: 900px) {
+  .home-backdrop {
+    background-image: url("/_raon/images/home/light-900.webp");
+  }
+  :is(.dark) .home-backdrop {
+    background-image: url("/_raon/images/home/dark-900.webp");
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}

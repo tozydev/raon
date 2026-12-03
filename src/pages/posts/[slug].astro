@@ -12,7 +12,6 @@ import { ArrowLeft2, ArrowRight2 } from "reicon-astro"
 import Base from "../../layouts/Base.astro"
 import { resolveStarterSiteIdentity } from "../../utils/site-identity"
 import { formatDate } from "../../utils/locale"
-import { getReadingTime } from "../../utils/reading-time"
 import { extractToc } from "../../utils/toc"
 
 const slug = decodeSlug(Astro.params.slug)
@@ -56,9 +55,6 @@ const seo = getSeoMeta(post, {
   defaultOgImage: featuredImageUrl,
 })
 
-// Reading time
-const readingTime = getReadingTime(post.data.content)
-
 // Table of contents
 const toc = extractToc(post.data.content)
 
@@ -87,7 +83,6 @@ const otherTagsByEntry = await getTermsForEntries(
 const otherPostsWithData = otherPosts.map((p) => ({
   post: p,
   tags: otherTagsByEntry.get(p.data.id) ?? [],
-  readingTime: getReadingTime(p.data.content),
 }))
 
 const publishedAt = post.data.publishedAt ?? null
@@ -120,13 +115,11 @@ const modifiedTime = post.data.updatedAt?.toISOString()
 
     <article class="mb-16">
       <header class="mb-8">
-        <!-- Metadata: Thời gian đăng + Thời gian đọc đưa lên trước title -->
+        <!-- Metadata: Thời gian đăng đưa lên trước title -->
         <div class="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400 mb-3">
           {publishedAt && (
             <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt, "long")}</time>
           )}
-          {publishedAt && <span>·</span>}
-          <span>{readingTime} phút đọc</span>
         </div>
 
         <!-- Tiêu đề bài viết -->
@@ -324,63 +317,59 @@ const modifiedTime = post.data.updatedAt?.toISOString()
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {otherPostsWithData.map(
-            ({ post: otherPost, tags: otherTags, readingTime: otherReadingTime }) => (
-              <article class="border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden flex flex-col bg-white dark:bg-neutral-900/50">
-                {otherPost.data.featured_image && (
-                  <div
-                    {...otherPost.edit.featured_image}
-                    class="aspect-video w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800"
-                  >
-                    <Image
-                      image={otherPost.data.featured_image}
-                      class="w-full h-full object-cover block"
-                    />
-                  </div>
-                )}
+          {otherPostsWithData.map(({ post: otherPost, tags: otherTags }) => (
+            <article class="border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden flex flex-col bg-white dark:bg-neutral-900/50">
+              {otherPost.data.featured_image && (
+                <div
+                  {...otherPost.edit.featured_image}
+                  class="aspect-video w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800"
+                >
+                  <Image
+                    image={otherPost.data.featured_image}
+                    class="w-full h-full object-cover block"
+                  />
+                </div>
+              )}
 
-                <div class="p-4 flex-1 flex flex-col">
-                  <div class="text-xs text-neutral-500 dark:text-neutral-400 mb-2 flex items-center gap-1.5">
-                    {otherPost.data.publishedAt && (
-                      <time datetime={otherPost.data.publishedAt.toISOString()}>
-                        {formatDate(otherPost.data.publishedAt, "short")}
-                      </time>
-                    )}
-                    {otherPost.data.publishedAt && <span>·</span>}
-                    <span>{otherReadingTime} phút đọc</span>
-                  </div>
-
-                  <h3 class="text-base font-semibold mb-2 leading-snug">
-                    <a href={`/posts/${otherPost.id}`}>
-                      <span {...otherPost.edit.title}>{otherPost.data.title}</span>
-                    </a>
-                  </h3>
-
-                  {otherPost.data.excerpt && (
-                    <p
-                      {...otherPost.edit.excerpt}
-                      class="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 mb-3"
-                    >
-                      {otherPost.data.excerpt}
-                    </p>
-                  )}
-
-                  {otherTags.length > 0 && (
-                    <div class="mt-auto pt-2 flex flex-wrap gap-1.5">
-                      {otherTags.map((t) => (
-                        <a
-                          href={`/tag/${t.slug}`}
-                          class="text-xs px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400"
-                        >
-                          {t.label}
-                        </a>
-                      ))}
-                    </div>
+              <div class="p-4 flex-1 flex flex-col">
+                <div class="text-xs text-neutral-500 dark:text-neutral-400 mb-2 flex items-center gap-1.5">
+                  {otherPost.data.publishedAt && (
+                    <time datetime={otherPost.data.publishedAt.toISOString()}>
+                      {formatDate(otherPost.data.publishedAt, "short")}
+                    </time>
                   )}
                 </div>
-              </article>
-            ),
-          )}
+
+                <h3 class="text-base font-semibold mb-2 leading-snug">
+                  <a href={`/posts/${otherPost.id}`}>
+                    <span {...otherPost.edit.title}>{otherPost.data.title}</span>
+                  </a>
+                </h3>
+
+                {otherPost.data.excerpt && (
+                  <p
+                    {...otherPost.edit.excerpt}
+                    class="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 mb-3"
+                  >
+                    {otherPost.data.excerpt}
+                  </p>
+                )}
+
+                {otherTags.length > 0 && (
+                  <div class="mt-auto pt-2 flex flex-wrap gap-1.5">
+                    {otherTags.map((t) => (
+                      <a
+                        href={`/tag/${t.slug}`}
+                        class="text-xs px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400"
+                      >
+                        {t.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       </section>
     )}
