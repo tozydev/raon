@@ -37,8 +37,8 @@ importers:
         specifier: 0.2.0
         version: 0.2.0
       '@emdash-cms/cloudflare':
-        specifier: 1.7.0
-        version: 1.7.0(a2648a7ac14bcac43b0e471438ec3dc7)
+        specifier: 1.7.1
+        version: 1.7.1(a2648a7ac14bcac43b0e471438ec3dc7)
       '@tailwindcss/typography':
         specifier: 0.5.20
         version: 0.5.20(tailwindcss@4.3.5)
@@ -582,15 +582,15 @@ packages:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
 
-  '@emdash-cms/cloudflare@1.7.0':
-    resolution: {integrity: sha512-cBSMSY/ZrNSrLpMxr3/h8n1D/q7XyMc0jmnGASFAYnkSZA8yRHLGo16ERBY9anmuB84uA4HNywnP+JNA32K5xA==}
+  '@emdash-cms/cloudflare@1.7.1':
+    resolution: {integrity: sha512-+JBuUDEKKFrAwh/bcPRW3jSJLARMuyUapBwEeX/yzwhqc+qykQVtyvGJNpMMRWxB4stNH2FeVzlRfxl5SAAtUA==}
     peerDependencies:
       '@astrojs/cloudflare': '>=12.0.0'
       '@cloudflare/kumo': 2.19.0
       '@cloudflare/workers-types': '>=4.0.0'
       '@phosphor-icons/react': ^2.1.10
       astro: '>=6.0.0'
-      emdash: 1.7.0
+      emdash: 1.7.1
       kysely: '>=0.28.17'
       pg: '>=8.16.3'
       react: ^18.0.0 || ^19.0.0
@@ -4638,7 +4638,7 @@ snapshots:
       - date-fns
       - zod
 
-  '@emdash-cms/cloudflare@1.7.0(a2648a7ac14bcac43b0e471438ec3dc7)':
+  '@emdash-cms/cloudflare@1.7.1(a2648a7ac14bcac43b0e471438ec3dc7)':
     dependencies:
       '@astrojs/cloudflare': 14.4.10(@types/node@26.6.11)(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(workerd@1.20261129.1)(wrangler@4.170.0(@cloudflare/workers-types@5.20261201.1)(@types/node@26.6.11))(yaml@2.9.1)
       '@cloudflare/ai-search-snippet': 0.0.42
