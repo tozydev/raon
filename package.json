@@ -16,7 +16,7 @@
     "@astrojs/react": "7.1.9",
     "@astrojs/rss": "4.0.20",
     "astro": "7.4.14",
-    "emdash": "1.7.0",
+    "emdash": "1.7.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "reicon-astro": "1.0.1"
